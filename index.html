@@ -324,21 +324,65 @@ async function addStock() {
 async function editSale(x) {
   const date = prompt("Tanggal (YYYY-MM-DD):", x.date);
   if (date === null) return;
+
   const product = prompt("Nama voucher:", x.product);
   if (product === null) return;
-  const qty = Number(prompt("Jumlah:", x.qty));
-  const price = Number(prompt("Harga satuan:", x.price));
+
+  const qtyInput = prompt("Jumlah:", x.qty);
+  if (qtyInput === null) return;
+
+  const priceInput = prompt("Harga satuan:", x.price);
+  if (priceInput === null) return;
+
+  const qty = Number(qtyInput);
+  const price = Number(priceInput);
   const staff = prompt("Petugas:", x.staff || "");
-  if (!date || !product || qty <= 0 || price <= 0) {
+
+  if (
+    !date ||
+    !product.trim() ||
+    !Number.isInteger(qty) ||
+    qty <= 0 ||
+    !Number.isFinite(price) ||
+    price <= 0
+  ) {
     alert("Data tidak valid.");
     return;
   }
+
+  const oldProduct = String(x.product).trim().toLowerCase();
+  const newProduct = product.trim().toLowerCase();
+
+  let available = getAvailableStock(product);
+
+  // Kembalikan sementara jumlah transaksi lama ke perhitungan stok
+  if (oldProduct === newProduct) {
+    available += Number(x.qty);
+  }
+
+  if (qty > available) {
+    alert(
+      "Stok tidak mencukupi untuk perubahan ini!\n" +
+      "Stok tersedia: " + available
+    );
+    return;
+  }
+
   try {
     await db.collection("sales").doc(x.id).update({
-      date, product, qty, price, staff
+      date,
+      product: product.trim(),
+      qty,
+      price,
+      staff: staff || ""
     });
+
     await loadData();
-  } catch(e) { alert("Gagal mengedit: " + e.message); }
+    alert("Transaksi berhasil diperbarui.");
+
+  } catch (e) {
+    alert("Gagal mengedit: " + e.message);
+  }
 }
 
 async function deleteSale(x) {
