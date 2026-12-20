@@ -88,7 +88,7 @@ th,td{padding:10px;border-bottom:1px solid #ddd;text-align:left}
 <input id="product" placeholder="Nama voucher">
 <input type="number" id="qty" min="1" placeholder="Jumlah">
 <input type="number" id="price" min="1" placeholder="Harga jual satuan">
-<input id="staff" placeholder="Nama petugas">
+<input id="staff" placeholder="Nama petugas" readonly>
 <button onclick="addSale()">Simpan Penjualan</button>
 </section>
 
@@ -147,6 +147,7 @@ const ADMIN_UID = "sR9Kz16EMRQmFQRqBjcXDItiXO82";
 
 let currentUser = null;
 let currentRole = "user";
+let currentName = "";
 let sales = [];
 let stocks = [];
 
@@ -195,6 +196,8 @@ auth.onAuthStateChanged(async user => {
     }
 
     currentRole = user.uid === ADMIN_UID ? "admin" : profile.data().role;
+    currentName = profile.data().name ||
+  (user.uid === ADMIN_UID ? "Admin" : user.email);
     if (!["admin","user"].includes(currentRole)) {
       await auth.signOut();
       throw new Error("Hak akses tidak valid.");
@@ -209,6 +212,7 @@ el("usersSection").classList.toggle(
 );
 
 el("welcome").textContent =
+el("staff").value = currentName;
   "Login: " + user.email + " | Hak akses: " + currentRole;
 
 await loadData();
@@ -240,7 +244,7 @@ async function addSale() {
   const product = el("product").value.trim();
   const qty = Number(el("qty").value);
   const price = Number(el("price").value);
-  const staff = el("staff").value.trim();
+  const staff = currentName;
 
   if (!date || !product || qty <= 0 || price <= 0) {
     alert("Lengkapi tanggal, voucher, jumlah, dan harga.");
