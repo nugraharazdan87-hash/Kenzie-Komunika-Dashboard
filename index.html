@@ -81,6 +81,7 @@ th{background:#f1f5f9}
 <tbody id="userList"></tbody>
 </table>
 </div>
+<p class="small">Karyawan yang memiliki riwayat transaksi tidak dapat dihapus. Nonaktifkan akun tersebut agar riwayat tetap tersimpan.</p>
 </section>
 
 <div class="stats">
@@ -382,7 +383,7 @@ async function saveVoucher(){
   if(editingVoucherId){
    await db.collection("voucher_products").doc(editingVoucherId).update(data);
   }else{
-   data.createdAt=firebase.firestore.FieldValue.serverTimestamp();
+   data.createdAt= firebase.firestore.FieldValue.serverTimestamp();
    await db.collection("voucher_products").add(data);
   }
 
@@ -981,6 +982,7 @@ async function createEmployee(){
  }
 }
 
+// MEMUAT DAFTAR PENGGUNA
 async function loadUsers(){
  if(!isAdmin())return;
 
@@ -992,19 +994,33 @@ async function loadUsers(){
   el("userList").innerHTML=users.map(u=>{
    const main=u.id===ADMIN_UID;
 
+   // Cek apakah karyawan memiliki riwayat penjualan atau stok
+   const hasHistory=
+    sales.some(x=>x.createdBy===u.id)||
+    stocks.some(x=>x.createdBy===u.id);
+
+   let actions="Admin Utama";
+
+   if(!main){
+    actions=`
+     <button class="${u.active===true?"danger":"success"}"
+      onclick="toggleEmployee('${u.id}',${u.active===true})">
+      ${u.active===true?"Nonaktifkan":"Aktifkan"}
+     </button>
+
+     ${hasHistory
+      ? `<span class="small">Ada riwayat - tidak dapat dihapus</span>`
+      : `<button class="danger" onclick="deleteEmployeeProfile('${u.id}')">Hapus</button>`
+     }
+    `;
+   }
+
    return `<tr>
     <td>${escapeHtml(u.name||"-")}</td>
     <td>${escapeHtml(u.email||"-")}</td>
     <td>${escapeHtml(u.role||"-")}</td>
     <td>${u.active===true?"Aktif":"Nonaktif"}</td>
-    <td>
-     ${main?"Admin Utama":`
-      <button class="${u.active===true?"danger":"success"}"
-       onclick="toggleEmployee('${u.id}',${u.active===true})">
-       ${u.active===true?"Nonaktifkan":"Aktifkan"}
-      </button>
-     `}
-    </td>
+    <td>${actions}</td>
    </tr>`;
   }).join("");
 
@@ -1013,6 +1029,51 @@ async function loadUsers(){
  }
 }
 
+// HAPUS PROFIL KARYAWAN TANPA RIWAYAT
+async function deleteEmployeeProfile(uid){
+ if(!isAdmin())return alert("Akses ditolak.");
+
+ if(!uid||uid===ADMIN_UID)
+  return alert("Admin utama tidak boleh dihapus.");
+
+ const employee=users.find(u=>u.id===uid);
+
+ if(!employee)
+  return alert("Data pengguna tidak ditemukan.");
+
+ // Periksa kembali riwayat sebelum menghapus
+ const hasHistory=
+  sales.some(x=>x.createdBy===uid)||
+  stocks.some(x=>x.createdBy===uid);
+
+ if(hasHistory){
+  return alert("Karyawan memiliki riwayat transaksi. Silakan nonaktifkan akun saja.");
+ }
+
+ const confirmed=confirm(
+  "Yakin ingin menghapus profil "+(employee.name||employee.email)+" dari dashboard?\n\n"+
+  "Profil Firestore akan dihapus. Akun login Firebase Authentication masih harus dihapus manual melalui Firebase Console."
+ );
+
+ if(!confirmed)return;
+
+ try{
+  await db.collection("users").doc(uid).delete();
+
+  await loadUsers();
+
+  alert(
+   "Profil karyawan berhasil dihapus dari dashboard.\n\n"+
+   "Langkah terakhir: buka Firebase Console > Authentication > Users, "+
+   "cari email karyawan tersebut, lalu hapus akun login jika memang ingin menghapusnya sepenuhnya."
+  );
+
+ }catch(e){
+  alert("Gagal menghapus profil: "+e.message);
+ }
+}
+
+// AKTIFKAN / NONAKTIFKAN KARYAWAN
 async function toggleEmployee(uid,active){
  if(!isAdmin()||uid===ADMIN_UID)return;
 
