@@ -212,7 +212,33 @@ th,td{padding:10px;border-bottom:1px solid #ddd;text-align:left}
 <button class="secondary" onclick="closeEdit()">Batal</button>
 </div>
 </section>
+<!-- FORM EDIT STOK MASUK -->
+<section class="card hidden" id="editStockSection">
+  <h2>Edit Stok Masuk</h2>
 
+  <input type="hidden" id="editStockId">
+
+  <div class="field">
+    <label>Tanggal</label>
+    <input type="date" id="editStockDate">
+  </div>
+
+  <div class="field">
+    <label>Nama Voucher</label>
+    <input id="editStockProduct" class="readonly" readonly>
+  </div>
+
+  <div class="field">
+    <label>Jumlah Stok</label>
+    <input type="number" id="editStockQty" min="1">
+  </div>
+
+  <div class="form-actions">
+    <button onclick="saveStockEdit()">Simpan Perubahan</button>
+    <button class="secondary" onclick="closeStockEdit()">Batal</button>
+  </div>
+</section>
+ 
 <!-- STOK TERSEDIA -->
 <section class="card">
 <h2>Stok Voucher Tersedia</h2>
@@ -757,6 +783,82 @@ async function deleteSaleById(id){
 }
 
 // HAPUS STOK
+
+function editStockById(id) {
+  const stock = stocks.find(x => x.id === id);
+
+  if (!stock) {
+    alert("Data stok tidak ditemukan.");
+    return;
+  }
+
+  if (
+    currentRole !== "admin" &&
+    stock.createdBy !== currentUser.uid
+  ) {
+    alert("Anda hanya bisa mengedit stok milik sendiri.");
+    return;
+  }
+
+  el("editStockId").value = stock.id;
+  el("editStockDate").value = stock.date;
+  el("editStockProduct").value = stock.product;
+  el("editStockQty").value = stock.qty;
+
+  el("editStockSection").classList.remove("hidden");
+
+  el("editStockSection").scrollIntoView({
+    behavior: "smooth"
+  });
+}
+
+function closeStockEdit() {
+  el("editStockSection").classList.add("hidden");
+}
+
+async function saveStockEdit() {
+  const id = el("editStockId").value;
+  const date = el("editStockDate").value;
+  const qty = Number(el("editStockQty").value);
+
+  if (!date || !Number.isInteger(qty) || qty <= 0) {
+    alert("Tanggal dan jumlah stok harus diisi dengan benar.");
+    return;
+  }
+
+  try {
+    const doc = await db.collection("stock_entries").doc(id).get();
+
+    if (!doc.exists) {
+      alert("Data stok tidak ditemukan.");
+      return;
+    }
+
+    const stock = doc.data();
+
+    if (
+      currentRole !== "admin" &&
+      stock.createdBy !== currentUser.uid
+    ) {
+      alert("Anda tidak memiliki izin mengedit data ini.");
+      return;
+    }
+
+    await db.collection("stock_entries").doc(id).update({
+      date: date,
+      qty: qty
+    });
+
+    closeStockEdit();
+    await loadData();
+
+    alert("Data stok berhasil diperbarui.");
+  } catch (error) {
+    console.error(error);
+    alert("Gagal mengedit stok: " + error.message);
+  }
+}
+ 
 async function deleteStockById(id){
   const x=stocks.find(v=>v.id===id);
   if(!x || !canManage(x)) return alert("Akses ditolak.");
@@ -820,19 +922,24 @@ function render(){
     }).join("");
 
   el("stocks").innerHTML=[...stocks]
-    .sort((a,b)=>String(b.date).localeCompare(String(a.date)))
-    .map(x=>{
-      const allowed=canManage(x);
+  .sort((a,b)=>String(b.date).localeCompare(String(a.date)))
+  .map(x=>{
+    const allowed=canManage(x);
 
-      return `<tr>
-        <td>${escapeHtml(x.date)}</td>
-        <td>${escapeHtml(x.product)}</td>
-        <td>${Number(x.qty)}</td>
-        <td>${allowed?`
+    return `<tr>
+      <td>${escapeHtml(x.date)}</td>
+      <td>${escapeHtml(x.product)}</td>
+      <td>${Number(x.qty)}</td>
+      <td>
+        ${allowed ? `
+          <button onclick="editStockById('${x.id}')">Edit</button>
+        ` : "-"}
+        ${isAdmin() ? `
           <button class="danger" onclick="deleteStockById('${x.id}')">Hapus</button>
-        `:"-"}</td>
-      </tr>`;
-    }).join("");
+        ` : ""}
+      </td>
+    </tr>`;
+  }).join("");
 }
 
 // MEMBUAT AKUN KARYAWAN
