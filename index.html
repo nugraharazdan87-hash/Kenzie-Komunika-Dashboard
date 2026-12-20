@@ -376,6 +376,7 @@ function deleteStockById(id) {
   const x = stocks.find(v=>v.id===id);
   if (x) deleteStock(x);
 }
+  
 // MEMBUAT AKUN KARYAWAN
 async function createEmployee() {
   if (currentRole !== "admin") {
@@ -393,6 +394,115 @@ async function createEmployee() {
   }
 
   let createdUser = null;
+
+  try {
+    const result = await userCreatorAuth
+      .createUserWithEmailAndPassword(email, password);
+
+    createdUser = result.user;
+
+    await db.collection("users").doc(createdUser.uid).set({
+      name: name,
+      email: email,
+      role: "user",
+      active: true,
+      createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+
+    await userCreatorAuth.signOut();
+
+    el("newName").value = "";
+    el("newEmail").value = "";
+    el("newPassword").value = "";
+
+    alert("Akun karyawan berhasil dibuat!");
+    await loadUsers();
+
+  } catch (e) {
+    if (createdUser) {
+      try {
+        await createdUser.delete();
+      } catch (cleanupError) {
+        console.error("Pembersihan akun gagal:", cleanupError);
+      }
+    }
+
+    await userCreatorAuth.signOut().catch(() => {});
+    alert("Gagal membuat akun: " + e.message);
+  }
+}
+
+
+// MEMUAT DAFTAR PENGGUNA
+async function loadUsers() {
+  if (currentRole !== "admin") return;
+
+  try {
+    const result = await db.collection("users").get();
+
+    const users = result.docs.map(doc => ({
+      id: doc.id,
+      ...doc.data()
+    }));
+
+    el("userList").innerHTML = users.map(u => {
+      const isAdmin = u.id === ADMIN_UID;
+
+      return `
+        <tr>
+          <td>${escapeHtml(u.name || "-")}</td>
+          <td>${escapeHtml(u.email || "-")}</td>
+          <td>${escapeHtml(u.role || "-")}</td>
+          <td>${u.active === true ? "Aktif" : "Nonaktif"}</td>
+          <td>
+            ${
+              isAdmin
+                ? "Admin Utama"
+                : `<button
+                    class="${u.active === true ? "danger" : ""}"
+                    onclick="toggleEmployee('${u.id}', ${u.active === true})">
+                    ${u.active === true ? "Nonaktifkan" : "Aktifkan"}
+                   </button>`
+            }
+          </td>
+        </tr>
+      `;
+    }).join("");
+
+  } catch (e) {
+    message("Gagal memuat pengguna: " + e.message);
+  }
+}
+
+
+// AKTIFKAN / NONAKTIFKAN KARYAWAN
+async function toggleEmployee(uid, currentlyActive) {
+  if (currentRole !== "admin") {
+    alert("Akses ditolak.");
+    return;
+  }
+
+  if (uid === ADMIN_UID) {
+    alert("Admin utama tidak dapat dinonaktifkan.");
+    return;
+  }
+
+  const action = currentlyActive ? "menonaktifkan" : "mengaktifkan";
+
+  if (!confirm("Yakin ingin " + action + " akun ini?")) return;
+
+  try {
+    await db.collection("users").doc(uid).update({
+      active: !currentlyActive
+    });
+
+    alert("Status pengguna berhasil diperbarui.");
+    await loadUsers();
+
+  } catch (e) {
+    alert("Gagal mengubah status: " + e.message);
+  }
+}
   
 </script>
 </body>
