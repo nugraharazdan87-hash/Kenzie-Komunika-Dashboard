@@ -5,20 +5,18 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kenzie Komunika Dashboard</title>
-
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f2f5fa;color:#172033;font-family:Arial,sans-serif}
 header{background:#123b70;color:white;padding:20px}
-main{max-width:1150px;margin:25px auto;padding:0 15px}
+main{max-width:1200px;margin:25px auto;padding:0 15px}
 .card{background:white;padding:20px;border-radius:12px;margin-bottom:18px;box-shadow:0 2px 9px #0001}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}
 .stat{background:#e7f0ff;padding:18px;border-radius:10px}
-.stat strong{display:block;font-size:23px;margin-top:8px}
+.stat strong{display:block;font-size:22px;margin-top:8px}
 input,select,button{padding:11px;margin:5px 3px;border:1px solid #ccd3df;border-radius:7px;font-size:14px}
 input,select{max-width:100%}
 button{background:#1557a0;color:white;border:0;cursor:pointer}
@@ -29,23 +27,23 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .success{background:#16803c}
 table{width:100%;border-collapse:collapse;min-width:550px}
 th,td{padding:10px;border-bottom:1px solid #ddd;text-align:left}
+th{background:#f1f5f9}
 .table-wrap{overflow-x:auto}
 .hidden{display:none!important}
 #status{padding:10px;color:#1557a0}
 .field{display:inline-flex;flex-direction:column;gap:3px;margin:5px 3px}
 .field label{font-size:12px;color:#64748b}
 .field input,.field select{margin:0;min-width:180px}
-.form-actions{margin-top:12px}
 .readonly{background:#edf1f5}
+.small{font-size:12px;color:#64748b}
 @media(max-width:600px){
-.field{display:flex}
-.field input,.field select{width:100%}
-header h1{font-size:23px}
-.card{padding:14px}
+ .field{display:flex}
+ .field input,.field select{width:100%}
+ header h1{font-size:23px}
+ .card{padding:14px}
 }
 </style>
 </head>
-
 <body>
 <header>
 <h1>KENZIE KOMUNIKA</h1>
@@ -53,8 +51,6 @@ header h1{font-size:23px}
 </header>
 
 <main>
-
-<!-- LOGIN -->
 <div id="login" class="card">
 <h2>Login Kenzie Komunika</h2>
 <input id="email" type="email" placeholder="Email" autocomplete="username">
@@ -65,1016 +61,587 @@ header h1{font-size:23px}
 </div>
 
 <div id="app" class="hidden">
-
 <div class="card">
 <span id="welcome"></span>
 <button onclick="logoutUser()">Logout</button>
 </div>
 
-<!-- MANAJEMEN PENGGUNA -->
 <section class="card hidden" id="usersSection">
 <h2>Manajemen Pengguna</h2>
 <input id="newName" placeholder="Nama karyawan">
 <input id="newEmail" type="email" placeholder="Email karyawan">
 <input id="newPassword" type="password" placeholder="Password minimal 6 karakter">
 <button onclick="createEmployee()">Tambah Karyawan</button>
-
-<h3>Daftar Pengguna</h3>
 <div class="table-wrap">
 <table>
-<thead>
-<tr>
-<th>Nama</th><th>Email</th><th>Hak Akses</th><th>Status</th><th>Aksi</th>
-</tr>
-</thead>
+<thead><tr><th>Nama</th><th>Email</th><th>Hak Akses</th><th>Status</th><th>Aksi</th></tr></thead>
 <tbody id="userList"></tbody>
 </table>
 </div>
 </section>
 
-<!-- STATISTIK -->
 <div class="stats">
 <div class="stat">Omzet Hari Ini<strong id="today">Rp0</strong></div>
 <div class="stat">Omzet Bulan Ini<strong id="month">Rp0</strong></div>
 <div class="stat">Jumlah Transaksi<strong id="count">0</strong></div>
+<div class="stat">Total Voucher Terjual<strong id="totalQty">0</strong></div>
 </div>
 
-<!-- MANAJEMEN VOUCHER -->
+<section class="card hidden" id="reportSection">
+<h2>Laporan Penjualan Admin</h2>
+<p class="small">Laporan berdasarkan tanggal transaksi yang tercatat di Firebase.</p>
+<div class="field">
+<label>Dari Tanggal</label>
+<input type="date" id="reportStart">
+</div>
+<div class="field">
+<label>Sampai Tanggal</label>
+<input type="date" id="reportEnd">
+</div>
+<div class="field">
+<label>Petugas</label>
+<select id="reportStaff">
+<option value="">Semua Karyawan</option>
+</select>
+</div>
+<br>
+<button onclick="renderReports()">Tampilkan Laporan</button>
+<button class="success" onclick="exportReport()">Download Excel/CSV</button>
+
+<div class="stats" style="margin-top:15px">
+<div class="stat">Omzet Periode<strong id="reportRevenue">Rp0</strong></div>
+<div class="stat">Jumlah Transaksi<strong id="reportCount">0</strong></div>
+<div class="stat">Voucher Terjual<strong id="reportQty">0</strong></div>
+</div>
+
+<h3>Rekap Penjualan Per Karyawan</h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Peringkat</th><th>Nama Karyawan</th><th>Transaksi</th><th>Voucher Terjual</th><th>Omzet</th></tr></thead>
+<tbody id="staffReport"></tbody>
+</table>
+</div>
+
+<h3>Rincian Penjualan</h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Tanggal</th><th>Petugas</th><th>Voucher</th><th>Qty</th><th>Harga</th><th>Total</th></tr></thead>
+<tbody id="reportDetails"></tbody>
+</table>
+</div>
+</section>
+
 <section class="card hidden" id="voucherSection">
 <h2>Manajemen Voucher dan Harga</h2>
-<p>Admin menentukan harga jual setiap voucher di sini.</p>
-
 <input id="voucherName" placeholder="Nama voucher">
 <input id="voucherPrice" type="number" min="1" placeholder="Harga jual">
 <button onclick="saveVoucher()">Tambah Voucher</button>
 <button id="cancelVoucherEdit" class="secondary hidden" onclick="cancelVoucherEdit()">Batal Edit</button>
-
 <div class="table-wrap">
 <table>
-<thead>
-<tr><th>Nama Voucher</th><th>Harga Jual</th><th>Status</th><th>Aksi</th></tr>
-</thead>
+<thead><tr><th>Nama Voucher</th><th>Harga Jual</th><th>Status</th><th>Aksi</th></tr></thead>
 <tbody id="voucherList"></tbody>
 </table>
 </div>
 </section>
 
-<!-- INPUT PENJUALAN -->
 <section class="card">
 <h2>Input Penjualan</h2>
-
-<div class="field">
-<label>Tanggal</label>
-<input type="date" id="saleDate">
-</div>
-
-<div class="field">
-<label>Nama Voucher</label>
-<select id="product" onchange="updateSalePrice()">
-<option value="">Pilih voucher</option>
-</select>
-</div>
-
-<div class="field">
-<label>Jumlah</label>
-<input type="number" id="qty" min="1" placeholder="Jumlah">
-</div>
-
-<div class="field">
-<label>Harga Jual Otomatis</label>
-<input type="number" id="price" class="readonly" readonly placeholder="Harga voucher">
-</div>
-
-<div class="field">
-<label>Nama Petugas</label>
-<input id="staff" class="readonly" readonly>
-</div>
-
+<div class="field"><label>Tanggal</label><input type="date" id="saleDate"></div>
+<div class="field"><label>Nama Voucher</label><select id="product" onchange="updateSalePrice()"><option value="">Pilih voucher</option></select></div>
+<div class="field"><label>Jumlah</label><input type="number" id="qty" min="1" placeholder="Jumlah"></div>
+<div class="field"><label>Harga Jual Otomatis</label><input type="number" id="price" class="readonly" readonly></div>
+<div class="field"><label>Nama Petugas</label><input id="staff" class="readonly" readonly></div>
 <br>
 <button onclick="addSale()">Simpan Penjualan</button>
 </section>
 
-<!-- INPUT STOK -->
 <section class="card">
 <h2>Input Stok Masuk</h2>
-
-<div class="field">
-<label>Tanggal</label>
-<input type="date" id="stockDate">
-</div>
-
-<div class="field">
-<label>Nama Voucher</label>
-<select id="stockProduct">
-<option value="">Pilih voucher</option>
-</select>
-</div>
-
-<div class="field">
-<label>Jumlah Stok</label>
-<input type="number" id="stockQty" min="1" placeholder="Jumlah stok">
-</div>
-
+<div class="field"><label>Tanggal</label><input type="date" id="stockDate"></div>
+<div class="field"><label>Nama Voucher</label><select id="stockProduct"><option value="">Pilih voucher</option></select></div>
+<div class="field"><label>Jumlah Stok</label><input type="number" id="stockQty" min="1" placeholder="Jumlah stok"></div>
 <br>
 <button onclick="addStock()">Simpan Stok</button>
 </section>
 
-<!-- EDIT PENJUALAN -->
 <section class="card hidden" id="editSection">
 <h2>Edit Penjualan</h2>
 <input type="hidden" id="editSaleId">
-
-<div class="field">
-<label>Tanggal</label>
-<input type="date" id="editDate">
-</div>
-
-<div class="field">
-<label>Nama Voucher</label>
-<select id="editProduct"></select>
-</div>
-
-<div class="field">
-<label>Jumlah</label>
-<input type="number" id="editQty" min="1">
-</div>
-
-<div class="field">
-<label>Harga Satuan</label>
-<input type="number" id="editPrice" class="readonly" readonly>
-</div>
-
-<div class="field">
-<label>Petugas</label>
-<input id="editStaff" readonly class="readonly">
-</div>
-
-<div class="form-actions">
+<div class="field"><label>Tanggal</label><input type="date" id="editDate"></div>
+<div class="field"><label>Nama Voucher</label><select id="editProduct"></select></div>
+<div class="field"><label>Jumlah</label><input type="number" id="editQty" min="1"></div>
+<div class="field"><label>Harga Satuan</label><input type="number" id="editPrice" class="readonly" readonly></div>
+<div class="field"><label>Petugas</label><input id="editStaff" readonly class="readonly"></div>
+<br>
 <button onclick="saveSaleEdit()">Simpan Perubahan</button>
 <button class="secondary" onclick="closeEdit()">Batal</button>
-</div>
 </section>
 
-<!-- EDIT STOK MASUK -->
 <section class="card hidden" id="editStockSection">
 <h2>Edit Stok Masuk</h2>
 <input type="hidden" id="editStockId">
-
-<div class="field">
-<label>Tanggal</label>
-<input type="date" id="editStockDate">
-</div>
-
-<div class="field">
-<label>Nama Voucher</label>
-<input id="editStockProduct" class="readonly" readonly>
-</div>
-
-<div class="field">
-<label>Jumlah Stok</label>
-<input type="number" id="editStockQty" min="1">
-</div>
-
-<div class="form-actions">
+<div class="field"><label>Tanggal</label><input type="date" id="editStockDate"></div>
+<div class="field"><label>Voucher</label><input id="editStockProduct" class="readonly" readonly></div>
+<div class="field"><label>Jumlah</label><input type="number" id="editStockQty" min="1"></div>
+<br>
 <button onclick="saveStockEdit()">Simpan Perubahan</button>
 <button class="secondary" onclick="closeStockEdit()">Batal</button>
-</div>
 </section>
 
-<!-- STOK TERSEDIA -->
 <section class="card">
 <h2>Stok Voucher Tersedia</h2>
 <div class="table-wrap">
 <table>
-<thead>
-<tr><th>Nama Voucher</th><th>Stok Masuk</th><th>Terjual</th><th>Sisa Stok</th></tr>
-</thead>
+<thead><tr><th>Nama Voucher</th><th>Stok Masuk</th><th>Terjual</th><th>Sisa Stok</th></tr></thead>
 <tbody id="availableStocks"></tbody>
 </table>
 </div>
 </section>
 
-<!-- RIWAYAT PENJUALAN -->
 <section class="card">
 <h2>Riwayat Penjualan</h2>
 <div class="table-wrap">
 <table>
-<thead>
-<tr>
-<th>Tanggal</th><th>Voucher</th><th>Qty</th>
-<th>Harga</th><th>Total</th><th>Petugas</th><th>Aksi</th>
-</tr>
-</thead>
+<thead><tr><th>Tanggal</th><th>Voucher</th><th>Qty</th><th>Harga</th><th>Total</th><th>Petugas</th><th>Aksi</th></tr></thead>
 <tbody id="sales"></tbody>
 </table>
 </div>
 </section>
 
-<!-- RIWAYAT STOK -->
 <section class="card">
 <h2>Riwayat Stok Masuk</h2>
 <div class="table-wrap">
 <table>
-<thead>
-<tr><th>Tanggal</th><th>Voucher</th><th>Jumlah</th><th>Aksi</th></tr>
-</thead>
+<thead><tr><th>Tanggal</th><th>Voucher</th><th>Jumlah</th><th>Aksi</th></tr></thead>
 <tbody id="stocks"></tbody>
 </table>
 </div>
 </section>
-
 <p id="status"></p>
 </div>
 </main>
 
 <script>
 const firebaseConfig = {
-  apiKey: "AIzaSyCK7Kw2BIbCKMzFcL4LrgI7ZpDk-rUVFyo",
-  authDomain: "kenzie-komunika-fe9dd.firebaseapp.com",
-  projectId: "kenzie-komunika-fe9dd",
-  storageBucket: "kenzie-komunika-fe9dd.firebasestorage.app",
-  messagingSenderId: "907813960405",
-  appId: "1:907813960405:web:b20e8d4beb647e83a3005c"
+ apiKey: "AIzaSyCK7Kw2BIbCKMzFcL4LrgI7ZpDk-rUVFyo",
+ authDomain: "kenzie-komunika-fe9dd.firebaseapp.com",
+ projectId: "kenzie-komunika-fe9dd",
+ storageBucket: "kenzie-komunika-fe9dd.firebasestorage.app",
+ messagingSenderId: "907813960405",
+ appId: "1:907813960405:web:b20e8d4beb647e83a3005c"
 };
 
 firebase.initializeApp(firebaseConfig);
-const auth = firebase.auth();
-const db = firebase.firestore();
+const auth=firebase.auth();
+const db=firebase.firestore();
+const userCreatorApp=firebase.initializeApp(firebaseConfig,"UserCreator");
+const userCreatorAuth=userCreatorApp.auth();
+const ADMIN_UID="sR9Kz16EMRQmFQRqBjcXDItiXO82";
 
-const userCreatorApp = firebase.initializeApp(firebaseConfig,"UserCreator");
-const userCreatorAuth = userCreatorApp.auth();
+let currentUser=null,currentRole="user",currentName="";
+let sales=[],stocks=[],vouchers=[],editingVoucherId=null,users=[];
 
-const ADMIN_UID = "sR9Kz16EMRQmFQRqBjcXDItiXO82";
-
-let currentUser = null;
-let currentRole = "user";
-let currentName = "";
-let sales = [];
-let stocks = [];
-let vouchers = [];
-let editingVoucherId = null;
-
-const el = id => document.getElementById(id);
-const rupiah = n => "Rp" + Number(n || 0).toLocaleString("id-ID");
-const today = () => {
-  const d = new Date();
-  const offset = d.getTimezoneOffset();
-  return new Date(d.getTime()-offset*60000).toISOString().slice(0,10);
+const el=id=>document.getElementById(id);
+const rupiah=n=>"Rp"+Number(n||0).toLocaleString("id-ID");
+const today=()=>{
+ const d=new Date();
+ return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);
 };
+const normalized=v=>String(v||"").trim().toLowerCase();
 
-el("saleDate").value = today();
-el("stockDate").value = today();
+el("saleDate").value=today();
+el("stockDate").value=today();
+el("reportStart").value=today().slice(0,8)+"01";
+el("reportEnd").value=today();
 
-function message(text){
-  el("status").textContent = text;
+function message(t){el("status").textContent=t}
+function escapeHtml(v){
+ return String(v??"").replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ })[c]);
+}
+function isAdmin(){return currentRole==="admin"}
+function canManage(x){
+ return !!currentUser&&(isAdmin()||x.createdBy===currentUser.uid);
 }
 
-function escapeHtml(value){
-  return String(value ?? "").replace(/[&<>"']/g,c=>({
-    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
-  })[c]);
-}
-
-function normalized(value){
-  return String(value || "").trim().toLowerCase();
-}
-
-function isAdmin(){
-  return currentRole === "admin";
-}
-
-function canManage(record){
-  return !!currentUser &&
-    (isAdmin() || record.createdBy === currentUser.uid);
-}
-
-// LOGIN
 async function loginUser(){
-  el("loginMessage").textContent = "";
-  try{
-    await auth.signInWithEmailAndPassword(
-      el("email").value.trim(),
-      el("password").value
-    );
-  }catch(e){
-    el("loginMessage").textContent = "Login gagal: " + e.message;
-  }
+ el("loginMessage").textContent="";
+ try{
+  await auth.signInWithEmailAndPassword(el("email").value.trim(),el("password").value);
+ }catch(e){el("loginMessage").textContent="Login gagal: "+e.message}
 }
-
-async function logoutUser(){
-  await auth.signOut();
-}
+async function logoutUser(){await auth.signOut()}
 
 function resetDashboard(){
-  currentUser = null;
-  currentRole = "user";
-  currentName = "";
-  sales = [];
-  stocks = [];
-  vouchers = [];
-
-  el("login").classList.remove("hidden");
-  el("app").classList.add("hidden");
-  el("editSection").classList.add("hidden");
-  el("editStockSection").classList.add("hidden");
+ currentUser=null;currentRole="user";currentName="";
+ sales=[];stocks=[];vouchers=[];users=[];
+ el("login").classList.remove("hidden");
+ el("app").classList.add("hidden");
+ el("editSection").classList.add("hidden");
+ el("editStockSection").classList.add("hidden");
 }
 
-// STATUS LOGIN
 auth.onAuthStateChanged(async user=>{
-  currentUser = user;
-
-  if(!user){
-    resetDashboard();
-    return;
+ currentUser=user;
+ if(!user){resetDashboard();return}
+ try{
+  const profile=await db.collection("users").doc(user.uid).get();
+  if(!profile.exists||profile.data().active!==true){
+   await auth.signOut();
+   el("loginMessage").textContent="Profil belum aktif. Hubungi Admin.";
+   return;
   }
-
-  try{
-    const profile = await db.collection("users").doc(user.uid).get();
-
-    if(!profile.exists || profile.data().active !== true){
-      await auth.signOut();
-      el("loginMessage").textContent =
-        "Profil belum aktif. Hubungi Admin.";
-      return;
-    }
-
-    currentRole = user.uid === ADMIN_UID ? "admin" : profile.data().role;
-    currentName = profile.data().name ||
-      (user.uid === ADMIN_UID ? "Admin" : user.email);
-
-    if(!["admin","user"].includes(currentRole)){
-      await auth.signOut();
-      throw new Error("Hak akses tidak valid.");
-    }
-
-    el("login").classList.add("hidden");
-    el("app").classList.remove("hidden");
-
-    el("usersSection").classList.toggle("hidden",!isAdmin());
-    el("voucherSection").classList.toggle("hidden",!isAdmin());
-
-    el("welcome").textContent =
-      "Login: " + user.email + " | Hak akses: " + currentRole;
-
-    el("staff").value = currentName;
-
-    await loadData();
-
-  }catch(e){
-    message("Gagal memuat profil: " + e.message);
+  currentRole=user.uid===ADMIN_UID?"admin":profile.data().role;
+  currentName=profile.data().name||(isAdmin()?"Admin":user.email);
+  if(!["admin","user"].includes(currentRole)){
+   await auth.signOut();throw new Error("Hak akses tidak valid.");
   }
+  el("login").classList.add("hidden");
+  el("app").classList.remove("hidden");
+  el("usersSection").classList.toggle("hidden",!isAdmin());
+  el("voucherSection").classList.toggle("hidden",!isAdmin());
+  el("reportSection").classList.toggle("hidden",!isAdmin());
+  el("welcome").textContent="Login: "+user.email+" | Hak akses: "+currentRole;
+  el("staff").value=currentName;
+  await loadData();
+ }catch(e){message("Gagal memuat profil: "+e.message)}
 });
 
-// MEMUAT DATA
 async function loadData(){
-  try{
-    const [s,st,v] = await Promise.all([
-      db.collection("sales").get(),
-      db.collection("stock_entries").get(),
-      db.collection("voucher_products").get()
-    ]);
-
-    sales = s.docs.map(d=>({id:d.id,...d.data()}));
-    stocks = st.docs.map(d=>({id:d.id,...d.data()}));
-    vouchers = v.docs.map(d=>({id:d.id,...d.data()}));
-
-    render();
-    showAvailableStock();
-    fillVoucherOptions();
-
-    if(isAdmin()){
-      await loadUsers();
-      renderVouchers();
-    }
-
-    message("Data berhasil dimuat dari Firebase.");
-
-  }catch(e){
-    message("Gagal membaca data: " + e.message);
+ try{
+  const [s,st,v]=await Promise.all([
+   db.collection("sales").get(),
+   db.collection("stock_entries").get(),
+   db.collection("voucher_products").get()
+  ]);
+  sales=s.docs.map(d=>({id:d.id,...d.data()}));
+  stocks=st.docs.map(d=>({id:d.id,...d.data()}));
+  vouchers=v.docs.map(d=>({id:d.id,...d.data()}));
+  render();
+  showAvailableStock();
+  fillVoucherOptions();
+  if(isAdmin()){
+   await loadUsers();
+   renderVouchers();
+   fillReportStaff();
+   renderReports();
   }
+  message("Data berhasil dimuat dari Firebase.");
+ }catch(e){message("Gagal membaca data: "+e.message)}
 }
 
-// MANAJEMEN VOUCHER ADMIN
+// VOUCHER
 async function saveVoucher(){
-  if(!isAdmin()) return alert("Akses ditolak.");
-
-  const name = el("voucherName").value.trim();
-  const price = Number(el("voucherPrice").value);
-
-  if(!name || !Number.isFinite(price) || price <= 0){
-    alert("Isi nama voucher dan harga yang benar.");
-    return;
+ if(!isAdmin())return alert("Akses ditolak.");
+ const name=el("voucherName").value.trim();
+ const price=Number(el("voucherPrice").value);
+ if(!name||!Number.isFinite(price)||price<=0)return alert("Isi nama voucher dan harga yang benar.");
+ if(vouchers.some(v=>normalized(v.name)===normalized(name)&&v.id!==editingVoucherId))
+  return alert("Nama voucher sudah terdaftar.");
+ try{
+  const data={name,price,active:true,updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
+  if(editingVoucherId)await db.collection("voucher_products").doc(editingVoucherId).update(data);
+  else{
+   data.createdAt=firebase.firestore.FieldValue.serverTimestamp();
+   await db.collection("voucher_products").add(data);
   }
-
-  const duplicate = vouchers.find(v=>
-    normalized(v.name) === normalized(name) &&
-    v.id !== editingVoucherId
-  );
-
-  if(duplicate){
-    alert("Nama voucher sudah terdaftar.");
-    return;
-  }
-
-  try{
-    const data = {
-      name,
-      price,
-      active:true,
-      updatedAt:firebase.firestore.FieldValue.serverTimestamp()
-    };
-
-    if(editingVoucherId){
-      await db.collection("voucher_products")
-        .doc(editingVoucherId).update(data);
-    }else{
-      data.createdAt = firebase.firestore.FieldValue.serverTimestamp();
-      await db.collection("voucher_products").add(data);
-    }
-
-    cancelVoucherEdit();
-    await loadData();
-    alert("Data voucher berhasil disimpan.");
-
-  }catch(e){
-    alert("Gagal menyimpan voucher: " + e.message);
-  }
+  cancelVoucherEdit();await loadData();alert("Voucher berhasil disimpan.");
+ }catch(e){alert("Gagal menyimpan voucher: "+e.message)}
 }
-
 function renderVouchers(){
-  el("voucherList").innerHTML = vouchers.map(v=>`
-    <tr>
-      <td>${escapeHtml(v.name)}</td>
-      <td>${rupiah(v.price)}</td>
-      <td>${v.active === false ? "Nonaktif" : "Aktif"}</td>
-      <td>
-        <button onclick="editVoucher('${v.id}')">Edit</button>
-        ${
-          v.active === false
-          ? `<button class="success" onclick="activateVoucher('${v.id}')">Aktifkan</button>`
-          : `<button class="danger" onclick="deactivateVoucher('${v.id}')">Nonaktifkan</button>`
-        }
-      </td>
-    </tr>
-  `).join("");
+ el("voucherList").innerHTML=vouchers.map(v=>`
+ <tr><td>${escapeHtml(v.name)}</td><td>${rupiah(v.price)}</td>
+ <td>${v.active===false?"Nonaktif":"Aktif"}</td><td>
+ <button onclick="editVoucher('${v.id}')">Edit</button>
+ ${v.active===false
+ ?`<button class="success" onclick="activateVoucher('${v.id}')">Aktifkan</button>`
+ :`<button class="danger" onclick="deactivateVoucher('${v.id}')">Nonaktifkan</button>`}
+ </td></tr>`).join("");
 }
-
 function editVoucher(id){
-  if(!isAdmin()) return;
-
-  const v = vouchers.find(x=>x.id===id);
-  if(!v) return;
-
-  editingVoucherId = id;
-  el("voucherName").value = v.name;
-  el("voucherPrice").value = v.price;
-  el("cancelVoucherEdit").classList.remove("hidden");
-  el("voucherName").focus();
+ if(!isAdmin())return;
+ const v=vouchers.find(x=>x.id===id);if(!v)return;
+ editingVoucherId=id;el("voucherName").value=v.name;el("voucherPrice").value=v.price;
+ el("cancelVoucherEdit").classList.remove("hidden");
 }
-
 function cancelVoucherEdit(){
-  editingVoucherId = null;
-  el("voucherName").value = "";
-  el("voucherPrice").value = "";
-  el("cancelVoucherEdit").classList.add("hidden");
+ editingVoucherId=null;el("voucherName").value="";el("voucherPrice").value="";
+ el("cancelVoucherEdit").classList.add("hidden");
 }
-
 async function deactivateVoucher(id){
-  if(!isAdmin()) return;
-  if(!confirm("Nonaktifkan voucher ini?")) return;
-
-  try{
-    await db.collection("voucher_products").doc(id).update({
-      active:false
-    });
-    await loadData();
-  }catch(e){
-    alert("Gagal: " + e.message);
-  }
+ if(!isAdmin()||!confirm("Nonaktifkan voucher ini?"))return;
+ try{await db.collection("voucher_products").doc(id).update({active:false});await loadData()}
+ catch(e){alert("Gagal: "+e.message)}
 }
-
 async function activateVoucher(id){
-  if(!isAdmin()) return;
-
-  try{
-    await db.collection("voucher_products").doc(id).update({
-      active:true
-    });
-    await loadData();
-  }catch(e){
-    alert("Gagal: " + e.message);
-  }
+ if(!isAdmin())return;
+ try{await db.collection("voucher_products").doc(id).update({active:true});await loadData()}
+ catch(e){alert("Gagal: "+e.message)}
 }
 
 // PILIHAN VOUCHER
 function fillVoucherOptions(){
-  const active = vouchers.filter(v=>v.active !== false);
-
-  const options = active.map(v=>
-    `<option value="${escapeHtml(v.name)}">${escapeHtml(v.name)}</option>`
-  ).join("");
-
-  el("product").innerHTML =
-    `<option value="">Pilih voucher</option>` + options;
-
-  el("stockProduct").innerHTML =
-    `<option value="">Pilih voucher</option>` + options;
-
-  el("editProduct").innerHTML = options;
+ const options=vouchers.filter(v=>v.active!==false).map(v=>
+ `<option value="${escapeHtml(v.name)}">${escapeHtml(v.name)}</option>`).join("");
+ el("product").innerHTML='<option value="">Pilih voucher</option>'+options;
+ el("stockProduct").innerHTML='<option value="">Pilih voucher</option>'+options;
+ el("editProduct").innerHTML=options;
 }
-
 function findVoucher(name){
-  return vouchers.find(v=>
-    normalized(v.name) === normalized(name) &&
-    v.active !== false
-  );
+ return vouchers.find(v=>normalized(v.name)===normalized(name)&&v.active!==false);
 }
-
 function updateSalePrice(){
-  const v = findVoucher(el("product").value);
-  el("price").value = v ? v.price : "";
+ const v=findVoucher(el("product").value);el("price").value=v?v.price:"";
 }
 
-// HITUNG STOK
+// STOK
 function getAvailableStock(product){
-  const name = normalized(product);
-
-  const incoming = stocks
-    .filter(x=>normalized(x.product)===name)
-    .reduce((sum,x)=>sum+Number(x.qty || 0),0);
-
-  const sold = sales
-    .filter(x=>normalized(x.product)===name)
-    .reduce((sum,x)=>sum+Number(x.qty || 0),0);
-
-  return incoming-sold;
+ const n=normalized(product);
+ const incoming=stocks.filter(x=>normalized(x.product)===n).reduce((a,x)=>a+Number(x.qty||0),0);
+ const sold=sales.filter(x=>normalized(x.product)===n).reduce((a,x)=>a+Number(x.qty||0),0);
+ return incoming-sold;
 }
-
 function showAvailableStock(){
-  const names = new Set([
-    ...vouchers.map(v=>v.name),
-    ...stocks.map(x=>x.product)
-  ]);
-
-  el("availableStocks").innerHTML = [...names]
-    .filter(Boolean)
-    .map(name=>{
-      const incoming = stocks
-        .filter(x=>normalized(x.product)===normalized(name))
-        .reduce((sum,x)=>sum+Number(x.qty || 0),0);
-
-      const sold = sales
-        .filter(x=>normalized(x.product)===normalized(name))
-        .reduce((sum,x)=>sum+Number(x.qty || 0),0);
-
-      const remaining = incoming-sold;
-
-      return `<tr>
-        <td>${escapeHtml(name)}</td>
-        <td>${incoming}</td>
-        <td>${sold}</td>
-        <td>${remaining}</td>
-      </tr>`;
-    }).join("");
+ const names=new Set([...vouchers.map(v=>v.name),...stocks.map(x=>x.product)]);
+ el("availableStocks").innerHTML=[...names].filter(Boolean).map(name=>{
+  const incoming=stocks.filter(x=>normalized(x.product)===normalized(name)).reduce((a,x)=>a+Number(x.qty||0),0);
+  const sold=sales.filter(x=>normalized(x.product)===normalized(name)).reduce((a,x)=>a+Number(x.qty||0),0);
+  return `<tr><td>${escapeHtml(name)}</td><td>${incoming}</td><td>${sold}</td><td>${incoming-sold}</td></tr>`;
+ }).join("");
 }
 
-// TAMBAH PENJUALAN
+// INPUT PENJUALAN
 async function addSale(){
-  const date = el("saleDate").value;
-  const product = el("product").value;
-  const qty = Number(el("qty").value);
-  const v = findVoucher(product);
-
-  if(!date || !v || !Number.isInteger(qty) || qty<=0){
-    alert("Pilih voucher dan isi jumlah dengan benar.");
-    return;
-  }
-
-  const available = getAvailableStock(product);
-
-  if(qty>available){
-    alert("Stok tidak mencukupi. Tersedia: " + available);
-    return;
-  }
-
-  try{
-    await db.collection("sales").add({
-      date,
-      product:v.name,
-      qty,
-      price:Number(v.price),
-      staff:currentName,
-      createdBy:currentUser.uid,
-      createdAt:firebase.firestore.FieldValue.serverTimestamp()
-    });
-
-    el("product").value="";
-    el("qty").value="";
-    el("price").value="";
-
-    await loadData();
-    alert("Penjualan berhasil disimpan.");
-
-  }catch(e){
-    alert("Gagal menyimpan penjualan: " + e.message);
-  }
+ const date=el("saleDate").value,product=el("product").value,qty=Number(el("qty").value),v=findVoucher(product);
+ if(!date||!v||!Number.isInteger(qty)||qty<=0)return alert("Pilih voucher dan isi jumlah dengan benar.");
+ const available=getAvailableStock(product);
+ if(qty>available)return alert("Stok tidak mencukupi. Tersedia: "+available);
+ try{
+  await db.collection("sales").add({
+   date,product:v.name,qty,price:Number(v.price),staff:currentName,
+   createdBy:currentUser.uid,createdAt:firebase.firestore.FieldValue.serverTimestamp()
+  });
+  el("product").value="";el("qty").value="";el("price").value="";
+  await loadData();alert("Penjualan berhasil disimpan.");
+ }catch(e){alert("Gagal menyimpan penjualan: "+e.message)}
 }
 
-// TAMBAH STOK
+// INPUT STOK
 async function addStock(){
-  const date = el("stockDate").value;
-  const product = el("stockProduct").value;
-  const qty = Number(el("stockQty").value);
-
-  if(!date || !product || !Number.isInteger(qty) || qty<=0){
-    alert("Lengkapi tanggal, voucher, dan jumlah stok.");
-    return;
-  }
-
-  try{
-    await db.collection("stock_entries").add({
-      date,
-      product,
-      qty,
-      createdBy:currentUser.uid,
-      createdAt:firebase.firestore.FieldValue.serverTimestamp()
-    });
-
-    el("stockProduct").value="";
-    el("stockQty").value="";
-
-    await loadData();
-    alert("Stok berhasil ditambahkan.");
-
-  }catch(e){
-    alert("Gagal menyimpan stok: " + e.message);
-  }
+ const date=el("stockDate").value,product=el("stockProduct").value,qty=Number(el("stockQty").value);
+ if(!date||!product||!Number.isInteger(qty)||qty<=0)return alert("Lengkapi tanggal, voucher, dan jumlah stok.");
+ try{
+  await db.collection("stock_entries").add({
+   date,product,qty,createdBy:currentUser.uid,
+   createdAt:firebase.firestore.FieldValue.serverTimestamp()
+  });
+  el("stockProduct").value="";el("stockQty").value="";
+  await loadData();alert("Stok berhasil ditambahkan.");
+ }catch(e){alert("Gagal menyimpan stok: "+e.message)}
 }
 
 // EDIT PENJUALAN
 function editSaleById(id){
-  const x = sales.find(v=>v.id===id);
-
-  if(!x || !canManage(x)){
-    return alert("Anda tidak memiliki izin mengedit data ini.");
-  }
-
-  el("editSaleId").value=x.id;
-  el("editDate").value=x.date;
-  el("editQty").value=x.qty;
-  el("editStaff").value=x.staff || "";
-
-  fillVoucherOptions();
-
-  // Tambahkan voucher lama jika sudah dinonaktifkan.
-  if(![...el("editProduct").options].some(o=>o.value===x.product)){
-    el("editProduct").add(
-      new Option(x.product,x.product)
-    );
-  }
-
-  el("editProduct").value=x.product;
-  el("editPrice").value=x.price;
-
-  el("editSection").classList.remove("hidden");
-  el("editSection").scrollIntoView({behavior:"smooth"});
+ const x=sales.find(v=>v.id===id);
+ if(!x||!canManage(x))return alert("Akses ditolak.");
+ el("editSaleId").value=x.id;el("editDate").value=x.date;
+ el("editQty").value=x.qty;el("editStaff").value=x.staff||"";
+ fillVoucherOptions();
+ if(![...el("editProduct").options].some(o=>o.value===x.product))
+  el("editProduct").add(new Option(x.product,x.product));
+ el("editProduct").value=x.product;el("editPrice").value=x.price;
+ el("editSection").classList.remove("hidden");
+ el("editSection").scrollIntoView({behavior:"smooth"});
 }
-
-function closeEdit(){
-  el("editSection").classList.add("hidden");
-}
-
+function closeEdit(){el("editSection").classList.add("hidden")}
 async function saveSaleEdit(){
-  const id=el("editSaleId").value;
-  const x=sales.find(v=>v.id===id);
-
-  if(!x || !canManage(x)){
-    return alert("Akses ditolak.");
-  }
-
-  const date=el("editDate").value;
-  const product=el("editProduct").value;
-  const qty=Number(el("editQty").value);
-
-  if(!date || !product || !Number.isInteger(qty) || qty<=0){
-    alert("Data tidak valid.");
-    return;
-  }
-
-  let available=getAvailableStock(product);
-
-  if(normalized(product)===normalized(x.product)){
-    available+=Number(x.qty);
-  }
-
-  if(qty>available){
-    alert("Stok tidak mencukupi. Tersedia: "+available);
-    return;
-  }
-
-  const v=findVoucher(product);
-
-  // Jika voucher lama sudah nonaktif, transaksi yang sama
-  // tetap boleh diperbaiki tanpa mengganti harga historis.
-  if(!v && normalized(product)!==normalized(x.product)){
-    return alert("Voucher baru tidak aktif atau tidak ditemukan.");
-  }
-
-  try{
-    await db.collection("sales").doc(id).update({
-      date,
-      product:v ? v.name : x.product,
-      qty,
-      price:Number(x.price),
-      staff:x.staff || ""
-    });
-
-    closeEdit();
-    await loadData();
-    alert("Penjualan berhasil diperbarui.");
-
-  }catch(e){
-    alert("Gagal mengedit: "+e.message);
-  }
+ const id=el("editSaleId").value,x=sales.find(v=>v.id===id);
+ if(!x||!canManage(x))return alert("Akses ditolak.");
+ const date=el("editDate").value,product=el("editProduct").value,qty=Number(el("editQty").value);
+ if(!date||!product||!Number.isInteger(qty)||qty<=0)return alert("Data tidak valid.");
+ let available=getAvailableStock(product);
+ if(normalized(product)===normalized(x.product))available+=Number(x.qty);
+ if(qty>available)return alert("Stok tidak mencukupi. Tersedia: "+available);
+ const v=findVoucher(product);
+ if(!v&&normalized(product)!==normalized(x.product))return alert("Voucher tidak aktif atau tidak ditemukan.");
+ try{
+  await db.collection("sales").doc(id).update({
+   date,product:v?v.name:x.product,qty,price:Number(x.price),staff:x.staff||""
+  });
+  closeEdit();await loadData();alert("Penjualan berhasil diperbarui.");
+ }catch(e){alert("Gagal mengedit: "+e.message)}
 }
 
-// EDIT STOK MASUK
+// EDIT STOK
 function editStockById(id){
-  const stock = stocks.find(x=>x.id===id);
-
-  if(!stock || !canManage(stock)){
-    return alert("Anda tidak memiliki izin mengedit stok ini.");
-  }
-
-  el("editStockId").value = stock.id;
-  el("editStockDate").value = stock.date;
-  el("editStockProduct").value = stock.product;
-  el("editStockQty").value = stock.qty;
-
-  el("editStockSection").classList.remove("hidden");
-  el("editStockSection").scrollIntoView({behavior:"smooth"});
+ const x=stocks.find(v=>v.id===id);
+ if(!x||!canManage(x))return alert("Akses ditolak.");
+ el("editStockId").value=x.id;el("editStockDate").value=x.date;
+ el("editStockProduct").value=x.product;el("editStockQty").value=x.qty;
+ el("editStockSection").classList.remove("hidden");
+ el("editStockSection").scrollIntoView({behavior:"smooth"});
 }
-
-function closeStockEdit(){
-  el("editStockSection").classList.add("hidden");
-}
-
+function closeStockEdit(){el("editStockSection").classList.add("hidden")}
 async function saveStockEdit(){
-  const id = el("editStockId").value;
-  const date = el("editStockDate").value;
-  const qty = Number(el("editStockQty").value);
-
-  const stock = stocks.find(x=>x.id===id);
-
-  if(!stock || !canManage(stock)){
-    return alert("Akses ditolak.");
-  }
-
-  if(!date || !Number.isInteger(qty) || qty<=0){
-    alert("Tanggal dan jumlah stok harus diisi dengan benar.");
-    return;
-  }
-
-  // Pastikan stok yang sudah terjual tidak menjadi minus.
-  const remainingAfterEdit =
-    getAvailableStock(stock.product)
-    - Number(stock.qty)
-    + qty;
-
-  if(remainingAfterEdit < 0){
-    alert("Jumlah stok tidak boleh dikurangi karena sebagian stok sudah terjual.");
-    return;
-  }
-
-  try{
-    await db.collection("stock_entries").doc(id).update({
-      date:date,
-      qty:qty
-    });
-
-    closeStockEdit();
-    await loadData();
-
-    alert("Data stok berhasil diperbarui.");
-
-  }catch(error){
-    console.error(error);
-    alert("Gagal mengedit stok: " + error.message);
-  }
+ const id=el("editStockId").value,x=stocks.find(v=>v.id===id);
+ const date=el("editStockDate").value,qty=Number(el("editStockQty").value);
+ if(!x||!canManage(x))return alert("Akses ditolak.");
+ if(!date||!Number.isInteger(qty)||qty<=0)return alert("Data stok tidak valid.");
+ const remaining=getAvailableStock(x.product)-Number(x.qty)+qty;
+ if(remaining<0)return alert("Jumlah stok tidak boleh dikurangi karena sebagian sudah terjual.");
+ try{
+  await db.collection("stock_entries").doc(id).update({date,qty});
+  closeStockEdit();await loadData();alert("Stok berhasil diperbarui.");
+ }catch(e){alert("Gagal mengedit stok: "+e.message)}
 }
 
-// HAPUS PENJUALAN - ADMIN SAJA
+// HAPUS - ADMIN
 async function deleteSaleById(id){
-  if(!isAdmin()){
-    return alert("Hanya Admin yang boleh menghapus data.");
-  }
-
-  const x=sales.find(v=>v.id===id);
-  if(!x) return;
-
-  if(!confirm("Hapus transaksi penjualan ini? Stok akan bertambah kembali.")) return;
-
-  try{
-    await db.collection("sales").doc(id).delete();
-    await loadData();
-    alert("Transaksi dihapus. Stok sudah dihitung ulang.");
-  }catch(e){
-    alert("Gagal menghapus: "+e.message);
-  }
+ if(!isAdmin())return alert("Hanya Admin yang boleh menghapus.");
+ const x=sales.find(v=>v.id===id);if(!x)return;
+ if(!confirm("Hapus transaksi penjualan ini?"))return;
+ try{await db.collection("sales").doc(id).delete();await loadData();alert("Transaksi dihapus.")}
+ catch(e){alert("Gagal menghapus: "+e.message)}
 }
-
-// HAPUS STOK - ADMIN SAJA
 async function deleteStockById(id){
-  if(!isAdmin()){
-    return alert("Hanya Admin yang boleh menghapus data.");
-  }
-
-  const x=stocks.find(v=>v.id===id);
-  if(!x) return;
-
-  const remainingAfterDelete =
-    getAvailableStock(x.product)-Number(x.qty);
-
-  if(remainingAfterDelete<0){
-    alert("Catatan stok tidak bisa dihapus karena stok tersebut sudah digunakan dalam penjualan.");
-    return;
-  }
-
-  if(!confirm("Hapus catatan stok ini?")) return;
-
-  try{
-    await db.collection("stock_entries").doc(id).delete();
-    await loadData();
-    alert("Catatan stok berhasil dihapus.");
-  }catch(e){
-    alert("Gagal menghapus stok: "+e.message);
-  }
+ if(!isAdmin())return alert("Hanya Admin yang boleh menghapus.");
+ const x=stocks.find(v=>v.id===id);if(!x)return;
+ if(getAvailableStock(x.product)-Number(x.qty)<0)
+  return alert("Stok ini sudah digunakan dalam penjualan.");
+ if(!confirm("Hapus catatan stok ini?"))return;
+ try{await db.collection("stock_entries").doc(id).delete();await loadData();alert("Stok dihapus.")}
+ catch(e){alert("Gagal menghapus: "+e.message)}
 }
 
-// TAMPILAN DASHBOARD
+// DASHBOARD UTAMA
 function render(){
-  const t=today();
-  const m=t.slice(0,7);
+ const t=today(),m=t.slice(0,7);
+ const day=sales.filter(x=>x.date===t),month=sales.filter(x=>String(x.date).startsWith(m));
+ el("today").textContent=rupiah(day.reduce((a,x)=>a+Number(x.qty)*Number(x.price),0));
+ el("month").textContent=rupiah(month.reduce((a,x)=>a+Number(x.qty)*Number(x.price),0));
+ el("count").textContent=sales.length;
+ el("totalQty").textContent=sales.reduce((a,x)=>a+Number(x.qty||0),0);
 
-  const daySales=sales.filter(x=>x.date===t);
-  const monthSales=sales.filter(x=>String(x.date).startsWith(m));
+ el("sales").innerHTML=[...sales].sort((a,b)=>String(b.date).localeCompare(String(a.date))).map(x=>{
+  const allowed=canManage(x);
+  return `<tr><td>${escapeHtml(x.date)}</td><td>${escapeHtml(x.product)}</td>
+  <td>${Number(x.qty)}</td><td>${rupiah(x.price)}</td>
+  <td>${rupiah(Number(x.qty)*Number(x.price))}</td><td>${escapeHtml(x.staff||"-")}</td><td>
+  ${allowed?`<button onclick="editSaleById('${x.id}')">Edit</button>`:""}
+  ${isAdmin()?`<button class="danger" onclick="deleteSaleById('${x.id}')">Hapus</button>`:""}
+  ${!allowed&&!isAdmin()?"-":""}</td></tr>`;
+ }).join("");
 
-  el("today").textContent=rupiah(
-    daySales.reduce((a,x)=>a+Number(x.qty)*Number(x.price),0)
-  );
-
-  el("month").textContent=rupiah(
-    monthSales.reduce((a,x)=>a+Number(x.qty)*Number(x.price),0)
-  );
-
-  el("count").textContent=sales.length;
-
-  // RIWAYAT PENJUALAN
-  el("sales").innerHTML=[...sales]
-    .sort((a,b)=>String(b.date).localeCompare(String(a.date)))
-    .map(x=>{
-      const allowed=canManage(x);
-
-      return `<tr>
-        <td>${escapeHtml(x.date)}</td>
-        <td>${escapeHtml(x.product)}</td>
-        <td>${Number(x.qty)}</td>
-        <td>${rupiah(x.price)}</td>
-        <td>${rupiah(Number(x.qty)*Number(x.price))}</td>
-        <td>${escapeHtml(x.staff || "-")}</td>
-        <td>
-          ${allowed ? `
-            <button onclick="editSaleById('${x.id}')">Edit</button>
-          ` : ""}
-          ${isAdmin() ? `
-            <button class="danger" onclick="deleteSaleById('${x.id}')">Hapus</button>
-          ` : ""}
-          ${!allowed && !isAdmin() ? "-" : ""}
-        </td>
-      </tr>`;
-    }).join("");
-
-  // RIWAYAT STOK MASUK
-  el("stocks").innerHTML=[...stocks]
-    .sort((a,b)=>String(b.date).localeCompare(String(a.date)))
-    .map(x=>{
-      const allowed=canManage(x);
-
-      return `<tr>
-        <td>${escapeHtml(x.date)}</td>
-        <td>${escapeHtml(x.product)}</td>
-        <td>${Number(x.qty)}</td>
-        <td>
-          ${allowed ? `
-            <button onclick="editStockById('${x.id}')">Edit</button>
-          ` : ""}
-          ${isAdmin() ? `
-            <button class="danger" onclick="deleteStockById('${x.id}')">Hapus</button>
-          ` : ""}
-          ${!allowed && !isAdmin() ? "-" : ""}
-        </td>
-      </tr>`;
-    }).join("");
+ el("stocks").innerHTML=[...stocks].sort((a,b)=>String(b.date).localeCompare(String(a.date))).map(x=>{
+  const allowed=canManage(x);
+  return `<tr><td>${escapeHtml(x.date)}</td><td>${escapeHtml(x.product)}</td><td>${Number(x.qty)}</td><td>
+  ${allowed?`<button onclick="editStockById('${x.id}')">Edit</button>`:""}
+  ${isAdmin()?`<button class="danger" onclick="deleteStockById('${x.id}')">Hapus</button>`:""}
+  ${!allowed&&!isAdmin()?"-":""}</td></tr>`;
+ }).join("");
 }
 
-// MEMBUAT AKUN KARYAWAN
+// LAPORAN ADMIN
+function fillReportStaff(){
+ const names=[...new Set(sales.map(x=>x.staff).filter(Boolean))].sort();
+ const selected=el("reportStaff").value;
+ el("reportStaff").innerHTML='<option value="">Semua Karyawan</option>'+
+ names.map(n=>`<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join("");
+ el("reportStaff").value=selected;
+}
+function getReportSales(){
+ const start=el("reportStart").value,end=el("reportEnd").value,staff=el("reportStaff").value;
+ return sales.filter(x=>
+  (!start||x.date>=start)&&(!end||x.date<=end)&&(!staff||x.staff===staff)
+ );
+}
+function renderReports(){
+ if(!isAdmin())return;
+ const data=getReportSales();
+ const revenue=data.reduce((a,x)=>a+Number(x.qty)*Number(x.price),0);
+ el("reportRevenue").textContent=rupiah(revenue);
+ el("reportCount").textContent=data.length;
+ el("reportQty").textContent=data.reduce((a,x)=>a+Number(x.qty),0);
+
+ const groups={};
+ data.forEach(x=>{
+  const n=x.staff||"Tidak diketahui";
+  if(!groups[n])groups[n]={count:0,qty:0,revenue:0};
+  groups[n].count++;
+  groups[n].qty+=Number(x.qty);
+  groups[n].revenue+=Number(x.qty)*Number(x.price);
+ });
+ const ranking=Object.entries(groups).sort((a,b)=>b[1].revenue-a[1].revenue);
+ el("staffReport").innerHTML=ranking.map(([name,g],i)=>`
+ <tr><td>${i+1}</td><td>${escapeHtml(name)}</td><td>${g.count}</td>
+ <td>${g.qty}</td><td>${rupiah(g.revenue)}</td></tr>`).join("")||
+ '<tr><td colspan="5">Belum ada penjualan pada periode ini.</td></tr>';
+
+ el("reportDetails").innerHTML=[...data].sort((a,b)=>String(b.date).localeCompare(String(a.date))).map(x=>`
+ <tr><td>${escapeHtml(x.date)}</td><td>${escapeHtml(x.staff||"-")}</td>
+ <td>${escapeHtml(x.product)}</td><td>${Number(x.qty)}</td>
+ <td>${rupiah(x.price)}</td><td>${rupiah(Number(x.qty)*Number(x.price))}</td></tr>
+ `).join("")||'<tr><td colspan="6">Tidak ada transaksi.</td></tr>';
+}
+function exportReport(){
+ if(!isAdmin())return alert("Akses ditolak.");
+ const data=getReportSales();
+ const rows=[["Tanggal","Petugas","Voucher","Jumlah","Harga Satuan","Total"]];
+ data.forEach(x=>rows.push([x.date,x.staff||"",x.product,x.qty,x.price,Number(x.qty)*Number(x.price)]));
+ const csv=rows.map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(";")).join("\r\n");
+ const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8;"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;a.download="Laporan-Kenzie-Komunika-"+today()+".csv";
+ a.click();URL.revokeObjectURL(url);
+}
+
+// MANAJEMEN KARYAWAN
 async function createEmployee(){
-  if(!isAdmin()) return alert("Akses ditolak.");
-
-  const name=el("newName").value.trim();
-  const email=el("newEmail").value.trim();
-  const password=el("newPassword").value;
-
-  if(!name || !email || password.length<6){
-    alert("Isi nama, email, dan password minimal 6 karakter.");
-    return;
-  }
-
-  let createdUser=null;
-
-  try{
-    const result=await userCreatorAuth.createUserWithEmailAndPassword(email,password);
-    createdUser=result.user;
-
-    await db.collection("users").doc(createdUser.uid).set({
-      name,
-      email,
-      role:"user",
-      active:true,
-      createdAt:firebase.firestore.FieldValue.serverTimestamp()
-    });
-
-    await userCreatorAuth.signOut();
-
-    el("newName").value="";
-    el("newEmail").value="";
-    el("newPassword").value="";
-
-    alert("Akun karyawan berhasil dibuat.");
-    await loadUsers();
-
-  }catch(e){
-    if(createdUser){
-      try{
-        await createdUser.delete();
-      }catch(cleanupError){
-        console.error(cleanupError);
-      }
-    }
-
-    await userCreatorAuth.signOut().catch(()=>{});
-    alert("Gagal membuat akun: "+e.message);
-  }
+ if(!isAdmin())return alert("Akses ditolak.");
+ const name=el("newName").value.trim(),email=el("newEmail").value.trim(),password=el("newPassword").value;
+ if(!name||!email||password.length<6)return alert("Isi nama, email, dan password minimal 6 karakter.");
+ let createdUser=null;
+ try{
+  const result=await userCreatorAuth.createUserWithEmailAndPassword(email,password);
+  createdUser=result.user;
+  await db.collection("users").doc(createdUser.uid).set({
+   name,email,role:"user",active:true,
+   createdAt:firebase.firestore.FieldValue.serverTimestamp()
+  });
+  await userCreatorAuth.signOut();
+  el("newName").value="";el("newEmail").value="";el("newPassword").value="";
+  alert("Akun karyawan berhasil dibuat.");await loadUsers();
+ }catch(e){
+  if(createdUser){try{await createdUser.delete()}catch(err){console.error(err)}}
+  await userCreatorAuth.signOut().catch(()=>{});
+  alert("Gagal membuat akun: "+e.message);
+ }
 }
-
-// DAFTAR PENGGUNA
 async function loadUsers(){
-  if(!isAdmin()) return;
-
-  try{
-    const result=await db.collection("users").get();
-    const users=result.docs.map(d=>({id:d.id,...d.data()}));
-
-    el("userList").innerHTML=users.map(u=>{
-      const mainAdmin=u.id===ADMIN_UID;
-
-      return `<tr>
-        <td>${escapeHtml(u.name || "-")}</td>
-        <td>${escapeHtml(u.email || "-")}</td>
-        <td>${escapeHtml(u.role || "-")}</td>
-        <td>${u.active===true?"Aktif":"Nonaktif"}</td>
-        <td>
-          ${mainAdmin?"Admin Utama":`
-            <button class="${u.active===true?"danger":"success"}"
-              onclick="toggleEmployee('${u.id}',${u.active===true})">
-              ${u.active===true?"Nonaktifkan":"Aktifkan"}
-            </button>
-          `}
-        </td>
-      </tr>`;
-    }).join("");
-
-  }catch(e){
-    message("Gagal memuat pengguna: "+e.message);
-  }
+ if(!isAdmin())return;
+ try{
+  const result=await db.collection("users").get();
+  users=result.docs.map(d=>({id:d.id,...d.data()}));
+  el("userList").innerHTML=users.map(u=>{
+   const main=u.id===ADMIN_UID;
+   return `<tr><td>${escapeHtml(u.name||"-")}</td><td>${escapeHtml(u.email||"-")}</td>
+   <td>${escapeHtml(u.role||"-")}</td><td>${u.active===true?"Aktif":"Nonaktif"}</td><td>
+   ${main?"Admin Utama":`<button class="${u.active===true?"danger":"success"}"
+   onclick="toggleEmployee('${u.id}',${u.active===true})">
+   ${u.active===true?"Nonaktifkan":"Aktifkan"}</button>`}</td></tr>`;
+  }).join("");
+ }catch(e){message("Gagal memuat pengguna: "+e.message)}
 }
-
 async function toggleEmployee(uid,active){
-  if(!isAdmin() || uid===ADMIN_UID) return;
-
-  if(!confirm(active?"Nonaktifkan akun ini?":"Aktifkan akun ini?")) return;
-
-  try{
-    await db.collection("users").doc(uid).update({
-      active:!active
-    });
-
-    await loadUsers();
-    alert("Status pengguna diperbarui.");
-
-  }catch(e){
-    alert("Gagal mengubah status: "+e.message);
-  }
+ if(!isAdmin()||uid===ADMIN_UID)return;
+ if(!confirm(active?"Nonaktifkan akun ini?":"Aktifkan akun ini?"))return;
+ try{
+  await db.collection("users").doc(uid).update({active:!active});
+  await loadUsers();alert("Status pengguna diperbarui.");
+ }catch(e){alert("Gagal mengubah status: "+e.message)}
 }
 </script>
 </body>
