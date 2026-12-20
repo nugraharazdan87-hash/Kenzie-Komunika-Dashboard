@@ -1,24 +1,32 @@
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Kenzie Komunika - Dashboard</title>
+<title>Kenzie Komunika Dashboard</title>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f3f6fb;color:#172033}
-header{background:#123b70;color:white;padding:22px}
-main{max-width:1100px;margin:25px auto;padding:0 16px}
+body{margin:0;background:#f2f5fa;color:#172033;font-family:Arial,sans-serif}
+header{background:#123b70;color:white;padding:20px}
+main{max-width:1100px;margin:25px auto;padding:0 15px}
 .card{background:white;padding:20px;border-radius:12px;margin-bottom:18px;box-shadow:0 2px 9px #0001}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}
-.stat{background:#eaf2ff;padding:18px;border-radius:10px}
-.stat strong{display:block;font-size:24px;margin-top:8px}
-input,button{padding:11px;border:1px solid #ccd3df;border-radius:7px;margin:5px 3px}
+.stat{background:#e7f0ff;padding:18px;border-radius:10px}
+.stat strong{display:block;font-size:23px;margin-top:8px}
+input,button{padding:11px;margin:5px 3px;border:1px solid #ccd3df;border-radius:7px}
+input{max-width:100%}
 button{background:#1557a0;color:white;border:0;cursor:pointer}
 button:hover{background:#0d3d75}
+.danger{background:#b42318}
 table{width:100%;border-collapse:collapse}
 th,td{padding:10px;border-bottom:1px solid #ddd;text-align:left}
 .table-wrap{overflow-x:auto}
+.hidden{display:none}
+#status{padding:10px;color:#1557a0}
 </style>
 </head>
 <body>
@@ -26,7 +34,22 @@ th,td{padding:10px;border-bottom:1px solid #ddd;text-align:left}
 <h1>KENZIE KOMUNIKA</h1>
 <p>Dashboard Penjualan dan Stok Voucher</p>
 </header>
+
 <main>
+<div id="login" class="card">
+<h2>Login Kenzie Komunika</h2>
+<input id="email" type="email" placeholder="Email" autocomplete="username">
+<input id="password" type="password" placeholder="Password" autocomplete="current-password">
+<br>
+<button onclick="loginUser()">Login</button>
+<p id="loginMessage"></p>
+</div>
+
+<div id="app" class="hidden">
+<div class="card">
+<span id="welcome"></span>
+<button onclick="logoutUser()">Logout</button>
+</div>
 <div class="stats">
 <div class="stat">Omzet Hari Ini<strong id="today">Rp0</strong></div>
 <div class="stat">Omzet Bulan Ini<strong id="month">Rp0</strong></div>
@@ -35,10 +58,10 @@ th,td{padding:10px;border-bottom:1px solid #ddd;text-align:left}
 
 <section class="card">
 <h2>Input Penjualan</h2>
-<input type="date" id="date">
+<input type="date" id="saleDate">
 <input id="product" placeholder="Nama voucher">
-<input type="number" id="qty" placeholder="Jumlah">
-<input type="number" id="price" placeholder="Harga jual satuan">
+<input type="number" id="qty" min="1" placeholder="Jumlah">
+<input type="number" id="price" min="1" placeholder="Harga jual satuan">
 <input id="staff" placeholder="Nama petugas">
 <button onclick="addSale()">Simpan Penjualan</button>
 </section>
@@ -47,7 +70,7 @@ th,td{padding:10px;border-bottom:1px solid #ddd;text-align:left}
 <h2>Input Stok Masuk</h2>
 <input type="date" id="stockDate">
 <input id="stockProduct" placeholder="Nama voucher">
-<input type="number" id="stockQty" placeholder="Jumlah stok">
+<input type="number" id="stockQty" min="1" placeholder="Jumlah stok">
 <button onclick="addStock()">Simpan Stok</button>
 </section>
 
@@ -65,68 +88,251 @@ th,td{padding:10px;border-bottom:1px solid #ddd;text-align:left}
 <h2>Riwayat Stok Masuk</h2>
 <div class="table-wrap">
 <table>
-<thead><tr><th>Tanggal</th><th>Voucher</th><th>Jumlah</th></tr></thead>
+<thead><tr><th>Tanggal</th><th>Voucher</th><th>Jumlah</th><th>Aksi</th></tr></thead>
 <tbody id="stocks"></tbody>
 </table>
 </div>
 </section>
+<p id="status"></p>
+</div>
 </main>
 
 <script>
-let sales=JSON.parse(localStorage.getItem("kk_sales")||"[]");
-let stocks=JSON.parse(localStorage.getItem("kk_stocks")||"[]");
-const rupiah=n=>"Rp"+Number(n).toLocaleString("id-ID");
-document.getElementById("date").value=new Date().toISOString().slice(0,10);
-document.getElementById("stockDate").value=new Date().toISOString().slice(0,10);
+const firebaseConfig = {
+  apiKey: "AIzaSyCK7Kw2BIbCKMzFcL4LrgI7ZpDk-rUVFyo",
+  authDomain: "kenzie-komunika-fe9dd.firebaseapp.com",
+  projectId: "kenzie-komunika-fe9dd",
+  storageBucket: "kenzie-komunika-fe9dd.firebasestorage.app",
+  messagingSenderId: "907813960405",
+  appId: "1:907813960405:web:b20e8d4beb647e83a3005c"
+};
 
-function save(){
- localStorage.setItem("kk_sales",JSON.stringify(sales));
- localStorage.setItem("kk_stocks",JSON.stringify(stocks));
- render();
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.firestore();
+const ADMIN_UID = "sR9Kz16EMRQmFQRqBjcXDItiXO82";
+
+let currentUser = null;
+let currentRole = "user";
+let sales = [];
+let stocks = [];
+
+const rupiah = n => "Rp" + Number(n || 0).toLocaleString("id-ID");
+const el = id => document.getElementById(id);
+const today = () => new Date().toLocaleDateString("en-CA");
+
+el("saleDate").value = today();
+el("stockDate").value = today();
+
+function message(text) {
+  el("status").textContent = text;
 }
-function addSale(){
- let date=document.getElementById("date").value;
- let product=document.getElementById("product").value.trim();
- let qty=Number(document.getElementById("qty").value);
- let price=Number(document.getElementById("price").value);
- let staff=document.getElementById("staff").value.trim();
- if(!date||!product||qty<=0||price<=0){alert("Lengkapi tanggal, voucher, jumlah, dan harga.");return}
- sales.push({date,product,qty,price,staff});
- save();
- document.getElementById("product").value="";
- document.getElementById("qty").value="";
- document.getElementById("price").value="";
+
+async function loginUser() {
+  el("loginMessage").textContent = "";
+  try {
+    await auth.signInWithEmailAndPassword(
+      el("email").value.trim(),
+      el("password").value
+    );
+  } catch (e) {
+    el("loginMessage").textContent = "Login gagal: " + e.message;
+  }
 }
-function addStock(){
- let date=document.getElementById("stockDate").value;
- let product=document.getElementById("stockProduct").value.trim();
- let qty=Number(document.getElementById("stockQty").value);
- if(!date||!product||qty<=0){alert("Lengkapi data stok.");return}
- stocks.push({date,product,qty});
- save();
- document.getElementById("stockProduct").value="";
- document.getElementById("stockQty").value="";
+
+async function logoutUser() {
+  await auth.signOut();
 }
-function delSale(i){
- if(confirm("Hapus transaksi ini?")){sales.splice(i,1);save()}
+
+auth.onAuthStateChanged(async user => {
+  currentUser = user;
+  if (!user) {
+    el("login").classList.remove("hidden");
+    el("app").classList.add("hidden");
+    return;
+  }
+
+  try {
+    const profile = await db.collection("users").doc(user.uid).get();
+    if (!profile.exists || profile.data().active !== true) {
+      await auth.signOut();
+      el("loginMessage").textContent =
+        "Profil belum aktif. Hubungi Admin untuk membuat profil pengguna.";
+      return;
+    }
+
+    currentRole = user.uid === ADMIN_UID ? "admin" : profile.data().role;
+    if (!["admin","user"].includes(currentRole)) {
+      await auth.signOut();
+      throw new Error("Hak akses tidak valid.");
+    }
+
+    el("login").classList.add("hidden");
+    el("app").classList.remove("hidden");
+    el("welcome").textContent =
+      "Login: " + user.email + " | Hak akses: " + currentRole;
+    await loadData();
+  } catch (e) {
+    message("Gagal memuat profil: " + e.message);
+  }
+});
+
+async function loadData() {
+  try {
+    const [s, st] = await Promise.all([
+      db.collection("sales").get(),
+      db.collection("stock_entries").get()
+    ]);
+    sales = s.docs.map(d => ({id:d.id,...d.data()}));
+    stocks = st.docs.map(d => ({id:d.id,...d.data()}));
+    render();
+    message("Data berhasil dimuat dari Firebase.");
+  } catch (e) {
+    message("Gagal membaca data: " + e.message);
+  }
 }
-function render(){
- let now=new Date();
- let today=now.toISOString().slice(0,10);
- let month=today.slice(0,7);
- let total=sales.reduce((s,x)=>s+x.qty*x.price,0);
- let t=sales.filter(x=>x.date===today).reduce((s,x)=>s+x.qty*x.price,0);
- let m=sales.filter(x=>x.date.startsWith(month)).reduce((s,x)=>s+x.qty*x.price,0);
- document.getElementById("today").textContent=rupiah(t);
- document.getElementById("month").textContent=rupiah(m);
- document.getElementById("count").textContent=sales.length;
- document.getElementById("sales").innerHTML=sales.map((x,i)=>`<tr><td>${x.date}</td><td>${escapeHtml(x.product)}</td><td>${x.qty}</td><td>${rupiah(x.price)}</td><td>${rupiah(x.qty*x.price)}</td><td>${escapeHtml(x.staff||"-")}</td><td><button onclick="delSale(${i})">Hapus</button></td></tr>`).join("");
- document.getElementById("stocks").innerHTML=stocks.map(x=>`<tr><td>${x.date}</td><td>${escapeHtml(x.product)}</td><td>${x.qty}</td></tr>`).join("");
+
+async function addSale() {
+  const date = el("saleDate").value;
+  const product = el("product").value.trim();
+  const qty = Number(el("qty").value);
+  const price = Number(el("price").value);
+  const staff = el("staff").value.trim();
+
+  if (!date || !product || qty <= 0 || price <= 0) {
+    alert("Lengkapi tanggal, voucher, jumlah, dan harga.");
+    return;
+  }
+
+  try {
+    await db.collection("sales").add({
+      date, product, qty, price, staff,
+      createdBy: currentUser.uid,
+      createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+    el("product").value = "";
+    el("qty").value = "";
+    el("price").value = "";
+    await loadData();
+  } catch (e) {
+    alert("Gagal menyimpan: " + e.message);
+  }
 }
-function escapeHtml(s){
- return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+async function addStock() {
+  const date = el("stockDate").value;
+  const product = el("stockProduct").value.trim();
+  const qty = Number(el("stockQty").value);
+
+  if (!date || !product || qty <= 0) {
+    alert("Lengkapi tanggal, voucher, dan jumlah stok.");
+    return;
+  }
+
+  try {
+    await db.collection("stock_entries").add({
+      date, product, qty,
+      createdBy: currentUser.uid,
+      createdAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+    el("stockProduct").value = "";
+    el("stockQty").value = "";
+    await loadData();
+  } catch (e) {
+    alert("Gagal menyimpan stok: " + e.message);
+  }
 }
-render();
+
+async function editSale(x) {
+  const date = prompt("Tanggal (YYYY-MM-DD):", x.date);
+  if (date === null) return;
+  const product = prompt("Nama voucher:", x.product);
+  if (product === null) return;
+  const qty = Number(prompt("Jumlah:", x.qty));
+  const price = Number(prompt("Harga satuan:", x.price));
+  const staff = prompt("Petugas:", x.staff || "");
+  if (!date || !product || qty <= 0 || price <= 0) {
+    alert("Data tidak valid.");
+    return;
+  }
+  try {
+    await db.collection("sales").doc(x.id).update({
+      date, product, qty, price, staff
+    });
+    await loadData();
+  } catch(e) { alert("Gagal mengedit: " + e.message); }
+}
+
+async function deleteSale(x) {
+  if (!confirm("Hapus transaksi ini?")) return;
+  try {
+    await db.collection("sales").doc(x.id).delete();
+    await loadData();
+  } catch(e) { alert("Gagal menghapus: " + e.message); }
+}
+
+async function deleteStock(x) {
+  if (!confirm("Hapus catatan stok ini?")) return;
+  try {
+    await db.collection("stock_entries").doc(x.id).delete();
+    await loadData();
+  } catch(e) { alert("Gagal menghapus: " + e.message); }
+}
+
+function escapeHtml(s) {
+  return String(s || "").replace(/[&<>"']/g, c =>
+    ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])
+  );
+}
+
+function render() {
+  const t = today();
+  const m = t.slice(0,7);
+  const mineToday = sales.filter(x => x.date === t);
+  const mineMonth = sales.filter(x => String(x.date).startsWith(m));
+  el("today").textContent = rupiah(mineToday.reduce((a,x)=>a+x.qty*x.price,0));
+  el("month").textContent = rupiah(mineMonth.reduce((a,x)=>a+x.qty*x.price,0));
+  el("count").textContent = sales.length;
+
+  el("sales").innerHTML = sales
+    .sort((a,b)=>String(b.date).localeCompare(String(a.date)))
+    .map(x => {
+      const canEdit = currentRole === "admin" || x.createdBy === currentUser.uid;
+      return `<tr>
+        <td>${escapeHtml(x.date)}</td>
+        <td>${escapeHtml(x.product)}</td>
+        <td>${x.qty}</td>
+        <td>${rupiah(x.price)}</td>
+        <td>${rupiah(x.qty*x.price)}</td>
+        <td>${escapeHtml(x.staff || "-")}</td>
+        <td>${canEdit ? `<button onclick="editSaleById('${x.id}')">Edit</button>
+        <button class="danger" onclick="deleteSaleById('${x.id}')">Hapus</button>` : "-"}</td>
+      </tr>`;
+    }).join("");
+
+  el("stocks").innerHTML = stocks
+    .sort((a,b)=>String(b.date).localeCompare(String(a.date)))
+    .map(x => {
+      const canEdit = currentRole === "admin" || x.createdBy === currentUser.uid;
+      return `<tr><td>${escapeHtml(x.date)}</td>
+        <td>${escapeHtml(x.product)}</td><td>${x.qty}</td>
+        <td>${canEdit ? `<button class="danger" onclick="deleteStockById('${x.id}')">Hapus</button>` : "-"}</td>
+      </tr>`;
+    }).join("");
+}
+
+function editSaleById(id) {
+  const x = sales.find(v=>v.id===id);
+  if (x) editSale(x);
+}
+function deleteSaleById(id) {
+  const x = sales.find(v=>v.id===id);
+  if (x) deleteSale(x);
+}
+function deleteStockById(id) {
+  const x = stocks.find(v=>v.id===id);
+  if (x) deleteStock(x);
+}
 </script>
 </body>
 </html>
