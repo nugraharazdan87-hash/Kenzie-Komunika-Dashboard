@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -37,10 +38,10 @@ th,td{padding:10px;border-bottom:1px solid #ddd;text-align:left}
 .form-actions{margin-top:12px}
 .readonly{background:#edf1f5}
 @media(max-width:600px){
- .field{display:flex}
- .field input,.field select{width:100%}
- header h1{font-size:23px}
- .card{padding:14px}
+.field{display:flex}
+.field input,.field select{width:100%}
+header h1{font-size:23px}
+.card{padding:14px}
 }
 </style>
 </head>
@@ -53,6 +54,7 @@ th,td{padding:10px;border-bottom:1px solid #ddd;text-align:left}
 
 <main>
 
+<!-- LOGIN -->
 <div id="login" class="card">
 <h2>Login Kenzie Komunika</h2>
 <input id="email" type="email" placeholder="Email" autocomplete="username">
@@ -189,7 +191,7 @@ th,td{padding:10px;border-bottom:1px solid #ddd;text-align:left}
 
 <div class="field">
 <label>Nama Voucher</label>
-<select id="editProduct" onchange="updateEditPrice()"></select>
+<select id="editProduct"></select>
 </div>
 
 <div class="field">
@@ -212,33 +214,33 @@ th,td{padding:10px;border-bottom:1px solid #ddd;text-align:left}
 <button class="secondary" onclick="closeEdit()">Batal</button>
 </div>
 </section>
-<!-- FORM EDIT STOK MASUK -->
+
+<!-- EDIT STOK MASUK -->
 <section class="card hidden" id="editStockSection">
-  <h2>Edit Stok Masuk</h2>
+<h2>Edit Stok Masuk</h2>
+<input type="hidden" id="editStockId">
 
-  <input type="hidden" id="editStockId">
+<div class="field">
+<label>Tanggal</label>
+<input type="date" id="editStockDate">
+</div>
 
-  <div class="field">
-    <label>Tanggal</label>
-    <input type="date" id="editStockDate">
-  </div>
+<div class="field">
+<label>Nama Voucher</label>
+<input id="editStockProduct" class="readonly" readonly>
+</div>
 
-  <div class="field">
-    <label>Nama Voucher</label>
-    <input id="editStockProduct" class="readonly" readonly>
-  </div>
+<div class="field">
+<label>Jumlah Stok</label>
+<input type="number" id="editStockQty" min="1">
+</div>
 
-  <div class="field">
-    <label>Jumlah Stok</label>
-    <input type="number" id="editStockQty" min="1">
-  </div>
-
-  <div class="form-actions">
-    <button onclick="saveStockEdit()">Simpan Perubahan</button>
-    <button class="secondary" onclick="closeStockEdit()">Batal</button>
-  </div>
+<div class="form-actions">
+<button onclick="saveStockEdit()">Simpan Perubahan</button>
+<button class="secondary" onclick="closeStockEdit()">Batal</button>
+</div>
 </section>
- 
+
 <!-- STOK TERSEDIA -->
 <section class="card">
 <h2>Stok Voucher Tersedia</h2>
@@ -314,7 +316,11 @@ let editingVoucherId = null;
 
 const el = id => document.getElementById(id);
 const rupiah = n => "Rp" + Number(n || 0).toLocaleString("id-ID");
-const today = () => new Date().toLocaleDateString("en-CA");
+const today = () => {
+  const d = new Date();
+  const offset = d.getTimezoneOffset();
+  return new Date(d.getTime()-offset*60000).toISOString().slice(0,10);
+};
 
 el("saleDate").value = today();
 el("stockDate").value = today();
@@ -338,7 +344,8 @@ function isAdmin(){
 }
 
 function canManage(record){
-  return isAdmin() || record.createdBy === currentUser.uid;
+  return !!currentUser &&
+    (isAdmin() || record.createdBy === currentUser.uid);
 }
 
 // LOGIN
@@ -358,13 +365,26 @@ async function logoutUser(){
   await auth.signOut();
 }
 
+function resetDashboard(){
+  currentUser = null;
+  currentRole = "user";
+  currentName = "";
+  sales = [];
+  stocks = [];
+  vouchers = [];
+
+  el("login").classList.remove("hidden");
+  el("app").classList.add("hidden");
+  el("editSection").classList.add("hidden");
+  el("editStockSection").classList.add("hidden");
+}
+
 // STATUS LOGIN
 auth.onAuthStateChanged(async user=>{
   currentUser = user;
 
   if(!user){
-    el("login").classList.remove("hidden");
-    el("app").classList.add("hidden");
+    resetDashboard();
     return;
   }
 
@@ -500,6 +520,8 @@ function renderVouchers(){
 }
 
 function editVoucher(id){
+  if(!isAdmin()) return;
+
   const v = vouchers.find(x=>x.id===id);
   if(!v) return;
 
@@ -571,11 +593,6 @@ function findVoucher(name){
 function updateSalePrice(){
   const v = findVoucher(el("product").value);
   el("price").value = v ? v.price : "";
-}
-
-function updateEditPrice(){
-  const v = findVoucher(el("editProduct").value);
-  el("editPrice").value = v ? v.price : "";
 }
 
 // HITUNG STOK
@@ -697,7 +714,10 @@ async function addStock(){
 // EDIT PENJUALAN
 function editSaleById(id){
   const x = sales.find(v=>v.id===id);
-  if(!x || !canManage(x)) return;
+
+  if(!x || !canManage(x)){
+    return alert("Anda tidak memiliki izin mengedit data ini.");
+  }
 
   el("editSaleId").value=x.id;
   el("editDate").value=x.date;
@@ -706,9 +726,14 @@ function editSaleById(id){
 
   fillVoucherOptions();
 
-  el("editProduct").value=x.product;
+  // Tambahkan voucher lama jika sudah dinonaktifkan.
+  if(![...el("editProduct").options].some(o=>o.value===x.product)){
+    el("editProduct").add(
+      new Option(x.product,x.product)
+    );
+  }
 
-  // Harga awal transaksi dipertahankan.
+  el("editProduct").value=x.product;
   el("editPrice").value=x.price;
 
   el("editSection").classList.remove("hidden");
@@ -723,7 +748,9 @@ async function saveSaleEdit(){
   const id=el("editSaleId").value;
   const x=sales.find(v=>v.id===id);
 
-  if(!x || !canManage(x)) return alert("Akses ditolak.");
+  if(!x || !canManage(x)){
+    return alert("Akses ditolak.");
+  }
 
   const date=el("editDate").value;
   const product=el("editProduct").value;
@@ -746,12 +773,17 @@ async function saveSaleEdit(){
   }
 
   const v=findVoucher(product);
-  if(!v) return alert("Voucher tidak aktif atau tidak ditemukan.");
+
+  // Jika voucher lama sudah nonaktif, transaksi yang sama
+  // tetap boleh diperbaiki tanpa mengganti harga historis.
+  if(!v && normalized(product)!==normalized(x.product)){
+    return alert("Voucher baru tidak aktif atau tidak ditemukan.");
+  }
 
   try{
     await db.collection("sales").doc(id).update({
       date,
-      product:v.name,
+      product:v ? v.name : x.product,
       qty,
       price:Number(x.price),
       staff:x.staff || ""
@@ -766,10 +798,79 @@ async function saveSaleEdit(){
   }
 }
 
-// HAPUS PENJUALAN
+// EDIT STOK MASUK
+function editStockById(id){
+  const stock = stocks.find(x=>x.id===id);
+
+  if(!stock || !canManage(stock)){
+    return alert("Anda tidak memiliki izin mengedit stok ini.");
+  }
+
+  el("editStockId").value = stock.id;
+  el("editStockDate").value = stock.date;
+  el("editStockProduct").value = stock.product;
+  el("editStockQty").value = stock.qty;
+
+  el("editStockSection").classList.remove("hidden");
+  el("editStockSection").scrollIntoView({behavior:"smooth"});
+}
+
+function closeStockEdit(){
+  el("editStockSection").classList.add("hidden");
+}
+
+async function saveStockEdit(){
+  const id = el("editStockId").value;
+  const date = el("editStockDate").value;
+  const qty = Number(el("editStockQty").value);
+
+  const stock = stocks.find(x=>x.id===id);
+
+  if(!stock || !canManage(stock)){
+    return alert("Akses ditolak.");
+  }
+
+  if(!date || !Number.isInteger(qty) || qty<=0){
+    alert("Tanggal dan jumlah stok harus diisi dengan benar.");
+    return;
+  }
+
+  // Pastikan stok yang sudah terjual tidak menjadi minus.
+  const remainingAfterEdit =
+    getAvailableStock(stock.product)
+    - Number(stock.qty)
+    + qty;
+
+  if(remainingAfterEdit < 0){
+    alert("Jumlah stok tidak boleh dikurangi karena sebagian stok sudah terjual.");
+    return;
+  }
+
+  try{
+    await db.collection("stock_entries").doc(id).update({
+      date:date,
+      qty:qty
+    });
+
+    closeStockEdit();
+    await loadData();
+
+    alert("Data stok berhasil diperbarui.");
+
+  }catch(error){
+    console.error(error);
+    alert("Gagal mengedit stok: " + error.message);
+  }
+}
+
+// HAPUS PENJUALAN - ADMIN SAJA
 async function deleteSaleById(id){
+  if(!isAdmin()){
+    return alert("Hanya Admin yang boleh menghapus data.");
+  }
+
   const x=sales.find(v=>v.id===id);
-  if(!x || !canManage(x)) return alert("Akses ditolak.");
+  if(!x) return;
 
   if(!confirm("Hapus transaksi penjualan ini? Stok akan bertambah kembali.")) return;
 
@@ -782,86 +883,14 @@ async function deleteSaleById(id){
   }
 }
 
-// HAPUS STOK
-
-function editStockById(id) {
-  const stock = stocks.find(x => x.id === id);
-
-  if (!stock) {
-    alert("Data stok tidak ditemukan.");
-    return;
-  }
-
-  if (
-    currentRole !== "admin" &&
-    stock.createdBy !== currentUser.uid
-  ) {
-    alert("Anda hanya bisa mengedit stok milik sendiri.");
-    return;
-  }
-
-  el("editStockId").value = stock.id;
-  el("editStockDate").value = stock.date;
-  el("editStockProduct").value = stock.product;
-  el("editStockQty").value = stock.qty;
-
-  el("editStockSection").classList.remove("hidden");
-
-  el("editStockSection").scrollIntoView({
-    behavior: "smooth"
-  });
-}
-
-function closeStockEdit() {
-  el("editStockSection").classList.add("hidden");
-}
-
-async function saveStockEdit() {
-  const id = el("editStockId").value;
-  const date = el("editStockDate").value;
-  const qty = Number(el("editStockQty").value);
-
-  if (!date || !Number.isInteger(qty) || qty <= 0) {
-    alert("Tanggal dan jumlah stok harus diisi dengan benar.");
-    return;
-  }
-
-  try {
-    const doc = await db.collection("stock_entries").doc(id).get();
-
-    if (!doc.exists) {
-      alert("Data stok tidak ditemukan.");
-      return;
-    }
-
-    const stock = doc.data();
-
-    if (
-      currentRole !== "admin" &&
-      stock.createdBy !== currentUser.uid
-    ) {
-      alert("Anda tidak memiliki izin mengedit data ini.");
-      return;
-    }
-
-    await db.collection("stock_entries").doc(id).update({
-      date: date,
-      qty: qty
-    });
-
-    closeStockEdit();
-    await loadData();
-
-    alert("Data stok berhasil diperbarui.");
-  } catch (error) {
-    console.error(error);
-    alert("Gagal mengedit stok: " + error.message);
-  }
-}
- 
+// HAPUS STOK - ADMIN SAJA
 async function deleteStockById(id){
+  if(!isAdmin()){
+    return alert("Hanya Admin yang boleh menghapus data.");
+  }
+
   const x=stocks.find(v=>v.id===id);
-  if(!x || !canManage(x)) return alert("Akses ditolak.");
+  if(!x) return;
 
   const remainingAfterDelete =
     getAvailableStock(x.product)-Number(x.qty);
@@ -900,6 +929,7 @@ function render(){
 
   el("count").textContent=sales.length;
 
+  // RIWAYAT PENJUALAN
   el("sales").innerHTML=[...sales]
     .sort((a,b)=>String(b.date).localeCompare(String(a.date)))
     .map(x=>{
@@ -913,33 +943,38 @@ function render(){
         <td>${rupiah(Number(x.qty)*Number(x.price))}</td>
         <td>${escapeHtml(x.staff || "-")}</td>
         <td>
-          ${allowed?`
+          ${allowed ? `
             <button onclick="editSaleById('${x.id}')">Edit</button>
+          ` : ""}
+          ${isAdmin() ? `
             <button class="danger" onclick="deleteSaleById('${x.id}')">Hapus</button>
-          `:"-"}
+          ` : ""}
+          ${!allowed && !isAdmin() ? "-" : ""}
         </td>
       </tr>`;
     }).join("");
 
+  // RIWAYAT STOK MASUK
   el("stocks").innerHTML=[...stocks]
-  .sort((a,b)=>String(b.date).localeCompare(String(a.date)))
-  .map(x=>{
-    const allowed=canManage(x);
+    .sort((a,b)=>String(b.date).localeCompare(String(a.date)))
+    .map(x=>{
+      const allowed=canManage(x);
 
-    return `<tr>
-      <td>${escapeHtml(x.date)}</td>
-      <td>${escapeHtml(x.product)}</td>
-      <td>${Number(x.qty)}</td>
-      <td>
-        ${allowed ? `
-          <button onclick="editStockById('${x.id}')">Edit</button>
-        ` : "-"}
-        ${isAdmin() ? `
-          <button class="danger" onclick="deleteStockById('${x.id}')">Hapus</button>
-        ` : ""}
-      </td>
-    </tr>`;
-  }).join("");
+      return `<tr>
+        <td>${escapeHtml(x.date)}</td>
+        <td>${escapeHtml(x.product)}</td>
+        <td>${Number(x.qty)}</td>
+        <td>
+          ${allowed ? `
+            <button onclick="editStockById('${x.id}')">Edit</button>
+          ` : ""}
+          ${isAdmin() ? `
+            <button class="danger" onclick="deleteStockById('${x.id}')">Hapus</button>
+          ` : ""}
+          ${!allowed && !isAdmin() ? "-" : ""}
+        </td>
+      </tr>`;
+    }).join("");
 }
 
 // MEMBUAT AKUN KARYAWAN
@@ -980,10 +1015,13 @@ async function createEmployee(){
 
   }catch(e){
     if(createdUser){
-      try{await createdUser.delete();}catch(cleanupError){
+      try{
+        await createdUser.delete();
+      }catch(cleanupError){
         console.error(cleanupError);
       }
     }
+
     await userCreatorAuth.signOut().catch(()=>{});
     alert("Gagal membuat akun: "+e.message);
   }
@@ -995,7 +1033,6 @@ async function loadUsers(){
 
   try{
     const result=await db.collection("users").get();
-
     const users=result.docs.map(d=>({id:d.id,...d.data()}));
 
     el("userList").innerHTML=users.map(u=>{
@@ -1031,8 +1068,10 @@ async function toggleEmployee(uid,active){
     await db.collection("users").doc(uid).update({
       active:!active
     });
+
     await loadUsers();
     alert("Status pengguna diperbarui.");
+
   }catch(e){
     alert("Gagal mengubah status: "+e.message);
   }
