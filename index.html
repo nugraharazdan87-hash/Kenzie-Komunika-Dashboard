@@ -112,6 +112,16 @@ th,td{padding:10px;border-bottom:1px solid #ddd;text-align:left}
 
 <section class="card">
 <h2>Riwayat Stok Masuk</h2>
+<h3>Stok Voucher Tersedia</h3>
+<table>
+  <thead>
+    <tr>
+      <th>Nama Voucher</th>
+      <th>Stok Tersedia</th>
+    </tr>
+  </thead>
+  <tbody id="availableStocks"></tbody>
+</table>
 <div class="table-wrap">
 <table>
 <thead><tr><th>Tanggal</th><th>Voucher</th><th>Jumlah</th><th>Aksi</th></tr></thead>
@@ -230,6 +240,7 @@ async function loadData() {
     sales = s.docs.map(d => ({id:d.id,...d.data()}));
     stocks = st.docs.map(d => ({id:d.id,...d.data()}));
     render();
+    showAvailableStock();
     if (currentRole === "admin") {
   await loadUsers();
 }
@@ -331,7 +342,40 @@ function escapeHtml(s) {
     ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])
   );
 }
+// MENGHITUNG STOK TERSEDIA PER VOUCHER
+function getAvailableStock(product) {
+  const name = String(product || "").trim().toLowerCase();
 
+  const totalStock = stocks
+    .filter(x => String(x.product || "").trim().toLowerCase() === name)
+    .reduce((total, x) => total + Number(x.qty || 0), 0);
+
+  const totalSold = sales
+    .filter(x => String(x.product || "").trim().toLowerCase() === name)
+    .reduce((total, x) => total + Number(x.qty || 0), 0);
+
+  return totalStock - totalSold;
+}
+
+// MENAMPILKAN STOK TERSEDIA
+function showAvailableStock() {
+  const products = [...new Set(
+    stocks.map(x => String(x.product || "").trim())
+  )].filter(Boolean);
+
+  const list = products.map(product => {
+    return `
+      <tr>
+        <td>${escapeHtml(product)}</td>
+        <td>${getAvailableStock(product)}</td>
+      </tr>
+    `;
+  }).join("");
+
+  const table = el("availableStocks");
+  if (table) table.innerHTML = list;
+}
+  
 function render() {
   const t = today();
   const m = t.slice(0,7);
