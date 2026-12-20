@@ -257,21 +257,41 @@ async function addSale() {
   const price = Number(el("price").value);
   const staff = currentName;
 
-  if (!date || !product || qty <= 0 || price <= 0) {
-    alert("Lengkapi tanggal, voucher, jumlah, dan harga.");
+  if (!date || !product || !Number.isInteger(qty) || qty <= 0 || !Number.isFinite(price) || price <= 0) {
+    alert("Lengkapi tanggal, voucher, jumlah, dan harga dengan benar.");
     return;
   }
 
   try {
+    const available = getAvailableStock(product);
+
+    if (qty > available) {
+      alert(
+        "Stok tidak mencukupi!\n" +
+        "Stok tersedia: " + available +
+        "\nJumlah penjualan: " + qty
+      );
+      return;
+    }
+
     await db.collection("sales").add({
-      date, product, qty, price, staff,
+      date,
+      product,
+      qty,
+      price,
+      staff,
       createdBy: currentUser.uid,
       createdAt: firebase.firestore.FieldValue.serverTimestamp()
     });
+
     el("product").value = "";
     el("qty").value = "";
     el("price").value = "";
+
     await loadData();
+
+    alert("Penjualan berhasil disimpan.");
+
   } catch (e) {
     alert("Gagal menyimpan: " + e.message);
   }
