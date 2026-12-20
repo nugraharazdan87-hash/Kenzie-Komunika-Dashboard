@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kenzie Komunika - Dashboard</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f6fb;color:#172033}
+header{background:#123b70;color:white;padding:22px}
+main{max-width:1100px;margin:25px auto;padding:0 16px}
+.card{background:white;padding:20px;border-radius:12px;margin-bottom:18px;box-shadow:0 2px 9px #0001}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}
+.stat{background:#eaf2ff;padding:18px;border-radius:10px}
+.stat strong{display:block;font-size:24px;margin-top:8px}
+input,button{padding:11px;border:1px solid #ccd3df;border-radius:7px;margin:5px 3px}
+button{background:#1557a0;color:white;border:0;cursor:pointer}
+button:hover{background:#0d3d75}
+table{width:100%;border-collapse:collapse}
+th,td{padding:10px;border-bottom:1px solid #ddd;text-align:left}
+.table-wrap{overflow-x:auto}
+</style>
+</head>
+<body>
+<header>
+<h1>KENZIE KOMUNIKA</h1>
+<p>Dashboard Penjualan dan Stok Voucher</p>
+</header>
+<main>
+<div class="stats">
+<div class="stat">Omzet Hari Ini<strong id="today">Rp0</strong></div>
+<div class="stat">Omzet Bulan Ini<strong id="month">Rp0</strong></div>
+<div class="stat">Jumlah Transaksi<strong id="count">0</strong></div>
+</div>
+
+<section class="card">
+<h2>Input Penjualan</h2>
+<input type="date" id="date">
+<input id="product" placeholder="Nama voucher">
+<input type="number" id="qty" placeholder="Jumlah">
+<input type="number" id="price" placeholder="Harga jual satuan">
+<input id="staff" placeholder="Nama petugas">
+<button onclick="addSale()">Simpan Penjualan</button>
+</section>
+
+<section class="card">
+<h2>Input Stok Masuk</h2>
+<input type="date" id="stockDate">
+<input id="stockProduct" placeholder="Nama voucher">
+<input type="number" id="stockQty" placeholder="Jumlah stok">
+<button onclick="addStock()">Simpan Stok</button>
+</section>
+
+<section class="card">
+<h2>Riwayat Penjualan</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Tanggal</th><th>Voucher</th><th>Qty</th><th>Harga</th><th>Total</th><th>Petugas</th><th>Aksi</th></tr></thead>
+<tbody id="sales"></tbody>
+</table>
+</div>
+</section>
+
+<section class="card">
+<h2>Riwayat Stok Masuk</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Tanggal</th><th>Voucher</th><th>Jumlah</th></tr></thead>
+<tbody id="stocks"></tbody>
+</table>
+</div>
+</section>
+</main>
+
+<script>
+let sales=JSON.parse(localStorage.getItem("kk_sales")||"[]");
+let stocks=JSON.parse(localStorage.getItem("kk_stocks")||"[]");
+const rupiah=n=>"Rp"+Number(n).toLocaleString("id-ID");
+document.getElementById("date").value=new Date().toISOString().slice(0,10);
+document.getElementById("stockDate").value=new Date().toISOString().slice(0,10);
+
+function save(){
+ localStorage.setItem("kk_sales",JSON.stringify(sales));
+ localStorage.setItem("kk_stocks",JSON.stringify(stocks));
+ render();
+}
+function addSale(){
+ let date=document.getElementById("date").value;
+ let product=document.getElementById("product").value.trim();
+ let qty=Number(document.getElementById("qty").value);
+ let price=Number(document.getElementById("price").value);
+ let staff=document.getElementById("staff").value.trim();
+ if(!date||!product||qty<=0||price<=0){alert("Lengkapi tanggal, voucher, jumlah, dan harga.");return}
+ sales.push({date,product,qty,price,staff});
+ save();
+ document.getElementById("product").value="";
+ document.getElementById("qty").value="";
+ document.getElementById("price").value="";
+}
+function addStock(){
+ let date=document.getElementById("stockDate").value;
+ let product=document.getElementById("stockProduct").value.trim();
+ let qty=Number(document.getElementById("stockQty").value);
+ if(!date||!product||qty<=0){alert("Lengkapi data stok.");return}
+ stocks.push({date,product,qty});
+ save();
+ document.getElementById("stockProduct").value="";
+ document.getElementById("stockQty").value="";
+}
+function delSale(i){
+ if(confirm("Hapus transaksi ini?")){sales.splice(i,1);save()}
+}
+function render(){
+ let now=new Date();
+ let today=now.toISOString().slice(0,10);
+ let month=today.slice(0,7);
+ let total=sales.reduce((s,x)=>s+x.qty*x.price,0);
+ let t=sales.filter(x=>x.date===today).reduce((s,x)=>s+x.qty*x.price,0);
+ let m=sales.filter(x=>x.date.startsWith(month)).reduce((s,x)=>s+x.qty*x.price,0);
+ document.getElementById("today").textContent=rupiah(t);
+ document.getElementById("month").textContent=rupiah(m);
+ document.getElementById("count").textContent=sales.length;
+ document.getElementById("sales").innerHTML=sales.map((x,i)=>`<tr><td>${x.date}</td><td>${escapeHtml(x.product)}</td><td>${x.qty}</td><td>${rupiah(x.price)}</td><td>${rupiah(x.qty*x.price)}</td><td>${escapeHtml(x.staff||"-")}</td><td><button onclick="delSale(${i})">Hapus</button></td></tr>`).join("");
+ document.getElementById("stocks").innerHTML=stocks.map(x=>`<tr><td>${x.date}</td><td>${escapeHtml(x.product)}</td><td>${x.qty}</td></tr>`).join("");
+}
+function escapeHtml(s){
+ return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+render();
+</script>
+</body>
+</html>
