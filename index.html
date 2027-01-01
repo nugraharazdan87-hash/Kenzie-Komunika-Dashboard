@@ -7,7 +7,7 @@
 <meta name="description" content="Kenzie Komunika - mitra pulsa, paket data, token PLN, pembayaran tagihan dan produk digital. Daftar agen dengan referral REGMK.">
 <title>Kenzie Komunika | Mitra Produk Digital</title>
 <style>
-:root{-:root{
+:root{
  --red:#ed101d;
  --red-dark:#a90012;
  --gold:#e8b844;
@@ -636,11 +636,8 @@ footer{padding:24px 0;background:#171b24;color:#aeb4c0;font-size:12px}
  }
 }
 
- .hero-actions{
-  display:flex;
-  flex-wrap:wrap;
-  gap:12px;
-  margin-top:24px;
+ .hero-actions a{
+  text-decoration:none !important;
 }
 
 .hero-btn-register{
@@ -702,11 +699,10 @@ footer{padding:24px 0;background:#171b24;color:#aeb4c0;font-size:12px}
    <h1>Satu aplikasi,<br><span>banyak peluang.</span></h1>
    <p class="hero-copy" id="heroText">Penuhi kebutuhan pulsa, paket data, token listrik, pembayaran tagihan, dan produk digital lainnya bersama Kenzie Komunika.</p>
    <div class="hero-actions">
-  <a class="btn hero-btn-register" id="heroRegister" href="#daftar">
+  <a class="btn" id="heroRegister" href="#daftar">
     Daftar Sekarang <span>→</span>
   </a>
-
-  <a class="btn hero-btn-price" href="#harga">
+  <a class="btn btn-outline" href="#harga">
     Lihat Daftar Harga
   </a>
 </div>
@@ -716,6 +712,8 @@ footer{padding:24px 0;background:#171b24;color:#aeb4c0;font-size:12px}
   <span class="ref-code" id="refHero">REGMK</span>
   saat pendaftaran.
 </div>
+</div>
+  
   <div class="hero-art">
    <div class="hero-art-top"><span>KENZIE KOMUNIKA</span><span class="dots">● ● ●</span></div>
    <div class="screen">
@@ -732,11 +730,15 @@ footer{padding:24px 0;background:#171b24;color:#aeb4c0;font-size:12px}
  </div>
 </section>
 
-<section class="section" id="layanan">
+<section class="section section-white" id="layanan">
  <div class="container">
   <div class="section-head">
-
-<section class="section section-white" id="unggulan">
+   <h2>Layanan Digital Kenzie Komunika</h2>
+   <p>Pilihan produk digital untuk kebutuhan pelanggan sehari-hari.</p>
+  </div>
+  <div class="product-grid" id="featuredProducts"></div>
+ </div>
+</section>
  <div class="container">
   <div class="section-head">
    <h2>Produk pilihan mitra</h2>
@@ -812,7 +814,10 @@ footer{padding:24px 0;background:#171b24;color:#aeb4c0;font-size:12px}
       </tr>
      </tbody>
     </table>
-   </div>
+</div>
+</div>
+</div>
+</section>
 
 <section class="section" id="daftar">
  <div class="container">
