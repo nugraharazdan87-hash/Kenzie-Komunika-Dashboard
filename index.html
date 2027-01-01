@@ -675,29 +675,31 @@ footer{padding:24px 0;background:#171b24;color:#aeb4c0;font-size:12px}
 }
 
 .hero-btn-register{
-  display:inline-flex !important;
-  align-items:center;
-  justify-content:center;
-  background:#fff3ce !important;
-  color:#a90012 !important;
-  border:2px solid #e8b844 !important;
-  opacity:1 !important;
-  visibility:visible !important;
+ display:inline-flex !important;
+ align-items:center;
+ justify-content:center;
+ background:#fff3ce !important;
+ color:#a90012 !important;
+ border:2px solid #ffd66b !important;
+ border-radius:12px;
+ font-weight:900;
+ box-shadow:0 6px 18px #65000c25;
 }
 
 .hero-btn-price{
-  display:inline-flex !important;
-  align-items:center;
-  justify-content:center;
-  background:#fff !important;
-  color:#c91620 !important;
-  border:2px solid #fff !important;
-  opacity:1 !important;
-  visibility:visible !important;
+ display:inline-flex !important;
+ align-items:center;
+ justify-content:center;
+ background:#a90012 !important;
+ color:#ffffff !important;
+ border:2px solid #ffffff !important;
+ border-radius:12px;
+ font-weight:900;
+ box-shadow:0 6px 18px #65000c25;
 }
 
 .hero-actions a{
-  text-decoration:none !important;
+ text-decoration:none !important;
 }
 
 /* REFERRAL REGMK - TAMPILAN LEBIH JELAS */
@@ -808,42 +810,46 @@ header .nav{
 
 /* ILUSTRASI HERO PREMIUM */
 .hero-art{
- background:#ffffff;
+ background:#fff0e8;
  border:3px solid #ffe1a0;
  border-radius:24px;
  padding:12px;
- box-shadow:0 18px 45px #85000e35;
+ box-shadow:0 18px 40px #85000e30;
  transform:translateY(-3px);
 }
 
 .hero-art-top{
- background:#fff7e8;
- color:#b90016;
+ background:linear-gradient(120deg,#a90012,#ed2633);
+ color:#ffffff;
  border-radius:13px 13px 0 0;
  font-weight:900;
  padding:15px;
 }
 
 .hero .screen{
- background:linear-gradient(145deg,#ffffff,#fff5f3);
- color:#252b38;
- border:1px solid #f3d5c7;
+ background:linear-gradient(145deg,#a90012,#d71928 65%,#ed3942);
+ color:#ffffff;
+ border:1px solid #f4c85d;
  border-radius:15px;
  padding:24px;
 }
 
 .hero .screen h2{
- color:#c91620;
+ color:#fff3ce;
  font-weight:900;
+}
+
+.hero .screen small{
+ color:#ffe6e6;
 }
 
 .hero .service-mini{
  background:#ffffff;
- color:#555;
- border:1px solid #f1dfe0;
+ color:#555555;
+ border:1px solid #f4c85d;
  border-radius:13px;
  padding:14px;
- box-shadow:0 5px 15px #a9001210;
+ box-shadow:0 5px 15px #65000c20;
 }
 
 .hero .service-mini b{
@@ -902,10 +908,10 @@ header .nav{
    <h1>Satu aplikasi,<br><span>banyak peluang.</span></h1>
    <p class="hero-copy" id="heroText">Penuhi kebutuhan pulsa, paket data, token listrik, pembayaran tagihan, dan produk digital lainnya bersama Kenzie Komunika.</p>
    <div class="hero-actions">
-  <a class="btn" id="heroRegister" href="#daftar">
+  <a class="btn hero-btn-register" id="heroRegister" href="#daftar">
     Daftar Sekarang <span>→</span>
   </a>
-  <a class="btn btn-outline" href="#harga">
+  <a class="btn hero-btn-price" href="#harga">
     Lihat Daftar Harga
   </a>
 </div>
