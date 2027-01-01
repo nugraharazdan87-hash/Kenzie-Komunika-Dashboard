@@ -7,7 +7,19 @@
 <meta name="description" content="Kenzie Komunika - mitra pulsa, paket data, token PLN, pembayaran tagihan dan produk digital. Daftar agen dengan referral REGMK.">
 <title>Kenzie Komunika | Mitra Produk Digital</title>
 <style>
-:root{--red:#c91620;--red-dark:#a80f18;--ink:#202432;--muted:#687080;--bg:#f5f6f9;--white:#fff;--line:#e7e9ef;--green:#16834a;--shadow:0 16px 45px #20243212}
+:root{-:root{
+ --red:#ed101d;
+ --red-dark:#a90012;
+ --gold:#e8b844;
+ --gold-light:#fff3ce;
+ --ink:#202432;
+ --muted:#687080;
+ --bg:#f5f6f9;
+ --white:#fff;
+ --line:#e7e9ef;
+ --green:#16834a;
+ --shadow:0 16px 45px #20243212;
+}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:88px}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Inter,system-ui,-apple-system,Segoe UI,Arial,sans-serif}
@@ -509,6 +521,121 @@ footer{padding:24px 0;background:#171b24;color:#aeb4c0;font-size:12px}
  }
 
 }
+
+/* BANNER MENUJU 2027 */
+.hero{
+ background:
+ radial-gradient(circle at 85% 15%,#ffdf9a 0,transparent 28%),
+ linear-gradient(125deg,#a90012 0%,#ed101d 58%,#ff5b42 100%);
+ color:white;
+}
+
+.hero h1,
+.hero h1 span{
+ color:white;
+}
+
+.hero-copy,
+.hero .ref-note{
+ color:#ffe9e9;
+}
+
+.hero .eyebrow{
+ background:#fff3ce;
+ color:#a90012;
+}
+
+.hero .ref-code{
+ background:#fff3ce;
+ color:#a90012;
+}
+
+.hero-art{
+ border:2px solid var(--gold);
+ box-shadow:0 20px 55px #65000c55;
+}
+
+.hero .screen{
+ background:linear-gradient(145deg,#8e0010,#d30b1a);
+ border:1px solid #f4c85d;
+}
+
+/* AKSEN EMAS */
+.section-head h2{
+ color:#202432;
+}
+
+.section-head h2::after{
+ content:"";
+ display:block;
+ width:55px;
+ height:4px;
+ border-radius:10px;
+ background:var(--gold);
+ margin:12px auto 0;
+}
+
+/* KARTU LAYANAN */
+.product-card,
+.card{
+ border-radius:19px;
+ transition:.25s;
+}
+
+.product-card:hover,
+.card:hover{
+ transform:translateY(-5px);
+ border-color:var(--gold);
+ box-shadow:0 15px 35px #c916201c;
+}
+
+.service-icon{
+ background:linear-gradient(145deg,#fff0f0,#fff3ce);
+}
+
+/* BANNER PROMO */
+.promo-strip{
+ background:linear-gradient(110deg,#a90012,#ed101d 65%,#e8b844);
+ border:1px solid #f4ca61;
+}
+
+/* TOMBOL WHATSAPP MENGAMBANG */
+.wa-floating{
+ position:fixed;
+ right:20px;
+ bottom:78px;
+ z-index:50;
+ width:58px;
+ height:58px;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ border-radius:50%;
+ background:#20c968;
+ color:white;
+ font-size:29px;
+ box-shadow:0 8px 25px #0003;
+ transition:.2s;
+}
+
+.wa-floating:hover{
+ transform:scale(1.08);
+}
+
+/* RESPONSIVE */
+@media(max-width:700px){
+ .hero{
+  padding:48px 0;
+ }
+ .hero h1{
+  font-size:39px;
+ }
+ .wa-floating{
+  right:14px;
+  bottom:75px;
+ }
+}
+      
 </style>
 </head>
 
