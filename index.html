@@ -635,6 +635,39 @@ footer{padding:24px 0;background:#171b24;color:#aeb4c0;font-size:12px}
   bottom:75px;
  }
 }
+
+ .hero-actions{
+  display:flex;
+  flex-wrap:wrap;
+  gap:12px;
+  margin-top:24px;
+}
+
+.hero-btn-register{
+  display:inline-flex !important;
+  align-items:center;
+  justify-content:center;
+  background:#fff3ce !important;
+  color:#a90012 !important;
+  border:2px solid #e8b844 !important;
+  opacity:1 !important;
+  visibility:visible !important;
+}
+
+.hero-btn-price{
+  display:inline-flex !important;
+  align-items:center;
+  justify-content:center;
+  background:#fff !important;
+  color:#c91620 !important;
+  border:2px solid #fff !important;
+  opacity:1 !important;
+  visibility:visible !important;
+}
+
+.hero-actions a{
+  text-decoration:none !important;
+}
       
 </style>
 </head>
@@ -669,11 +702,20 @@ footer{padding:24px 0;background:#171b24;color:#aeb4c0;font-size:12px}
    <h1>Satu aplikasi,<br><span>banyak peluang.</span></h1>
    <p class="hero-copy" id="heroText">Penuhi kebutuhan pulsa, paket data, token listrik, pembayaran tagihan, dan produk digital lainnya bersama Kenzie Komunika.</p>
    <div class="hero-actions">
-    <a class="btn" id="heroRegister" href="#daftar">Daftar Sekarang <span>→</span></a>
-    <a class="btn btn-outline" href="#harga">Lihat Daftar Harga</a>
-   </div>
-   <div class="ref-note">Gunakan kode referral <span class="ref-code" id="refHero">REGMK</span> saat pendaftaran.</div>
-  </div>
+  <a class="btn hero-btn-register" id="heroRegister" href="#daftar">
+    Daftar Sekarang <span>→</span>
+  </a>
+
+  <a class="btn hero-btn-price" href="#harga">
+    Lihat Daftar Harga
+  </a>
+</div>
+
+<div class="ref-note">
+  Gunakan kode referral
+  <span class="ref-code" id="refHero">REGMK</span>
+  saat pendaftaran.
+</div>
   <div class="hero-art">
    <div class="hero-art-top"><span>KENZIE KOMUNIKA</span><span class="dots">● ● ●</span></div>
    <div class="screen">
