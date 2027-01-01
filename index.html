@@ -389,20 +389,36 @@ footer{padding:24px 0;background:#171b24;color:#aeb4c0;font-size:12px}
 
 <section class="section section-white" id="harga">
  <div class="container">
+
   <div class="section-head">
    <h2>Daftar Harga Produk</h2>
-   <p>Harga produk diperbarui otomatis dari Webreport Kenzie Komunika.</p>
+   <p>Cek harga produk terbaru Kenzie Komunika secara praktis dan mudah.</p>
   </div>
 
   <div class="price-panel">
+
    <div class="price-state">
-    <span id="priceStatus"><span class="state-dot"></span>Menyiapkan daftar harga...</span>
+    <span id="priceStatus">
+     <span class="state-dot"></span>
+     Menyiapkan daftar harga...
+    </span>
     <span id="lastUpdated">Menunggu data harga...</span>
    </div>
 
    <div class="price-toolbar">
-    <input class="field" type="search" id="priceSearch" placeholder="Cari kode atau nama produk...">
-    <button class="btn btn-small" type="button" onclick="fetchPrices(true)">↻ Refresh Harga</button>
+    <input
+     class="field"
+     type="search"
+     id="priceSearch"
+     placeholder="Cari kode atau nama produk..."
+    >
+
+    <button
+     class="btn btn-small"
+     type="button"
+     onclick="fetchPrices(true)">
+     ↻ Refresh Harga
+    </button>
    </div>
 
    <div class="price-table-scroll">
@@ -415,23 +431,25 @@ footer{padding:24px 0;background:#171b24;color:#aeb4c0;font-size:12px}
        <th>Status</th>
       </tr>
      </thead>
+
      <tbody id="priceRows">
-      <tr><td colspan="4" class="empty">Sedang mengambil daftar harga...</td></tr>
+      <tr>
+       <td colspan="4" class="empty">
+        Sedang mengambil daftar harga...
+       </td>
+      </tr>
      </tbody>
     </table>
    </div>
 
-   <p class="note">Harga mengikuti pembaruan dari sumber Webreport Kenzie Komunika. Data diperbarui otomatis setiap 5 menit.</p>
+   <p class="note">
+    Harga mengikuti pembaruan dari sumber Webreport Kenzie Komunika.
+    Data diperbarui otomatis setiap 5 menit.
+   </p>
+
   </div>
  </div>
 </section>
- <section class="section section-white" id="harga">
- <div class="container">
-  <div class="section-head">
-   <h2>Daftar Harga Produk</h2>
-   <p>Cek harga produk terbaru Kenzie Komunika secara praktis dan mudah.</p>
-  </div>
-
   <div class="price-panel">
 
    <div class="price-state">
