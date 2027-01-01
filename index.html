@@ -63,19 +63,167 @@ header{position:sticky;top:0;z-index:30;background:#ffffffed;backdrop-filter:blu
 .promo-strip .btn{background:#fff;color:var(--red);box-shadow:none;white-space:nowrap}
 .field{width:100%;padding:12px 13px;border:1px solid #dfe2e9;border-radius:11px;background:#fff;color:var(--ink);outline:none}
 .field:focus{border-color:#e46a70;box-shadow:0 0 0 3px #c9162012}
-.price-panel{padding:23px;background:#fff;border:1px solid var(--line);border-radius:19px;box-shadow:var(--shadow)}
-.price-toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
-.price-toolbar input{flex:1;min-width:180px}
-.price-table-scroll{max-height:760px;overflow:auto;border:1px solid var(--line);border-radius:12px}
-.live-price-table{width:100%;min-width:620px;border-collapse:collapse}
-.live-price-table th{position:sticky;top:0;z-index:1;background:#c91620;color:#fff;text-transform:none;letter-spacing:0;font-size:12px}
-.live-price-table td{font-size:13px}
-.live-price-table td:last-child{font-weight:700}
-.live-price-table .status-open{color:var(--green)}
-.live-price-table .status-closed{color:#b41620}
-.live-price-table .category-row td{background:#ffe8e9;color:#a80f18;font-weight:900;text-align:left;border-top:10px solid #fff}
-.live-price-table .empty{color:var(--muted);text-align:center;padding:25px}
-.price-state{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 13px;color:var(--muted);font-size:12px;flex-wrap:wrap}
+.price-panel{
+ background:#fff;
+ border:1px solid #e4e6ec;
+ border-radius:20px;
+ padding:22px;
+ box-shadow:0 12px 35px #2024320d
+}
+.price-toolbar{
+ display:flex;
+ gap:10px;
+ flex-wrap:wrap;
+ margin:18px 0 14px
+}
+.price-toolbar input{flex:1;min-width:200px}
+.price-state{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:12px;
+ margin:0;
+ color:var(--muted);
+ font-size:12px;
+ flex-wrap:wrap
+}
+.state-dot{
+ display:inline-block;
+ width:8px;
+ height:8px;
+ border-radius:50%;
+ background:#d99a20;
+ margin-right:6px
+}
+.state-dot.ok{background:#16834a}
+.price-categories{
+ display:flex;
+ gap:8px;
+ flex-wrap:wrap;
+ margin:18px 0
+}
+.category-btn{
+ border:1px solid #e4e6ec;
+ background:#fff;
+ color:#515969;
+ padding:8px 15px;
+ border-radius:9px;
+ font-size:12px;
+ font-weight:800;
+ transition:.2s
+}
+.category-btn:hover{
+ border-color:#e6a3a7;
+ color:var(--red)
+}
+.category-btn.active{
+ background:var(--red);
+ color:#fff;
+ border-color:var(--red);
+ box-shadow:0 5px 13px #c9162028
+}
+.price-table-scroll{
+ max-height:760px;
+ overflow:auto;
+ border:1px solid #e4e6ec;
+ border-radius:13px
+}
+.live-price-table{
+ width:100%;
+ min-width:650px;
+ border-collapse:separate;
+ border-spacing:0;
+ background:#fff
+}
+.live-price-table th{
+ position:sticky;
+ top:0;
+ z-index:2;
+ background:#f5f6f9;
+ color:#555d6d;
+ text-align:left;
+ padding:15px 16px;
+ font-size:11px;
+ font-weight:900;
+ letter-spacing:.5px;
+ text-transform:uppercase;
+ border-bottom:1px solid #e4e6ec
+}
+.live-price-table td{
+ padding:15px 16px;
+ font-size:13px;
+ border-bottom:1px solid #eef0f4;
+ vertical-align:middle
+}
+.live-price-table tbody tr:not(.category-row):hover{
+ background:#fffafa
+}
+.live-price-table tbody tr:last-child td{
+ border-bottom:0
+}
+.live-price-table td:first-child{
+ color:#343b4b;
+ font-weight:850;
+ letter-spacing:.3px
+}
+.live-price-table td:nth-child(2){
+ color:#596172;
+ font-weight:600
+}
+.live-price-table td:nth-child(3){
+ color:#202432;
+ font-size:17px;
+ font-weight:950;
+ white-space:nowrap
+}
+.live-price-table .category-row td{
+ background:#fff1f1;
+ color:#b5121c;
+ font-size:12px;
+ font-weight:950;
+ letter-spacing:.5px;
+ padding:11px 16px;
+ border-top:1px solid #f5d9db;
+ border-bottom:1px solid #f5d9db
+}
+.price-status{
+ display:inline-flex;
+ align-items:center;
+ justify-content:center;
+ min-width:65px;
+ padding:5px 10px;
+ border-radius:6px;
+ font-size:10px;
+ font-weight:950;
+ letter-spacing:.4px
+}
+.price-status.open{
+ background:#e5f7ed;
+ color:#137b43;
+ border:1px solid #c4ebd3
+}
+.price-status.closed{
+ background:#ffebec;
+ color:#b41620;
+ border:1px solid #f5c9cc
+}
+.live-price-table .empty{
+ color:var(--muted);
+ text-align:center;
+ padding:30px
+}
+.note{
+ font-size:12px;
+ color:var(--muted);
+ margin:15px 0 0
+}
+@media(max-width:480px){
+ .price-panel{padding:13px}
+ .price-toolbar{gap:8px}
+ .price-toolbar input{min-width:100%}
+ .price-toolbar .btn{width:100%}
+ .category-btn{padding:8px 12px}
+}
 .state-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#d99a20;margin-right:6px}
 .state-dot.ok{background:var(--green)}
 .note{font-size:12px;color:var(--muted);margin:15px 0 0}
@@ -284,6 +432,69 @@ footer{padding:24px 0;background:#171b24;color:#aeb4c0;font-size:12px}
    </div>
 
    <p class="note">Harga mengikuti pembaruan dari sumber Webreport Kenzie Komunika. Data diperbarui otomatis setiap 5 menit.</p>
+  </div>
+ </div>
+</section>
+ <section class="section section-white" id="harga">
+ <div class="container">
+  <div class="section-head">
+   <h2>Daftar Harga Produk</h2>
+   <p>Cek harga produk terbaru Kenzie Komunika secara praktis dan mudah.</p>
+  </div>
+
+  <div class="price-panel">
+
+   <div class="price-state">
+    <span id="priceStatus">
+     <span class="state-dot"></span>
+     Menyiapkan daftar harga...
+    </span>
+    <span id="lastUpdated">Menunggu data harga...</span>
+   </div>
+
+   <div class="price-toolbar">
+    <input
+     class="field"
+     type="search"
+     id="priceSearch"
+     placeholder="Cari kode atau nama produk..."
+     autocomplete="off"
+    >
+    <button class="btn btn-small" type="button" onclick="fetchPrices(true)">
+     ↻ Refresh Harga
+    </button>
+   </div>
+
+   <div class="price-categories" id="priceCategories">
+    <button class="category-btn active" type="button">Semua</button>
+   </div>
+
+   <div class="price-table-scroll">
+    <table class="live-price-table">
+     <thead>
+      <tr>
+       <th style="width:19%">Kode Produk</th>
+       <th>Keterangan Produk</th>
+       <th style="width:20%">Harga</th>
+       <th style="width:13%">Status</th>
+      </tr>
+     </thead>
+
+     <tbody id="priceRows">
+      <tr>
+       <td colspan="4" class="empty">
+        Sedang mengambil daftar harga...
+       </td>
+      </tr>
+     </tbody>
+    </table>
+   </div>
+
+   <p class="note">
+    <span style="color:#16834a;font-weight:900">●</span>
+    Harga bersumber dari Webreport Kenzie Komunika dan diperbarui otomatis setiap 5 menit.
+   </p>
+
   </div>
  </div>
 </section>
@@ -564,16 +775,69 @@ function setStatus(msg,ok=false){
   `<span class="state-dot ${ok?"ok":""}"></span>${safe(msg)}`;
 }
 
+let activeCategory="Semua";
+
+function renderCategoryFilters(){
+ const container=document.getElementById("priceCategories");
+
+ const categories=[
+  "Semua",
+  ...new Set(
+   priceRowsData
+    .map(p=>p.category)
+    .filter(Boolean)
+  )
+ ];
+
+ if(!categories.includes(activeCategory)){
+  activeCategory="Semua";
+ }
+
+ container.innerHTML=categories.map(category=>`
+  <button
+   type="button"
+   class="category-btn ${category===activeCategory?"active":""}"
+   data-category="${safe(category)}"
+  >${safe(category)}</button>
+ `).join("");
+
+ container.querySelectorAll(".category-btn").forEach(button=>{
+  button.addEventListener("click",()=>{
+   activeCategory=button.dataset.category;
+   renderPrices();
+  });
+ });
+}
+
 function renderPrices(){
- const q=(document.getElementById("priceSearch")?.value||"").toLowerCase().trim();
+ const q=(document.getElementById("priceSearch")?.value||"")
+  .toLowerCase()
+  .trim();
+
  const body=document.getElementById("priceRows");
 
- const filtered=priceRowsData.filter(p=>
-  `${p.code} ${p.name} ${p.category} ${p.price} ${p.status}`.toLowerCase().includes(q)
- );
+ renderCategoryFilters();
+
+ const filtered=priceRowsData.filter(p=>{
+  const matchesSearch=
+   `${p.code} ${p.name} ${p.category} ${p.price} ${p.status}`
+    .toLowerCase()
+    .includes(q);
+
+  const matchesCategory=
+   activeCategory==="Semua" ||
+   p.category===activeCategory;
+
+  return matchesSearch && matchesCategory;
+ });
 
  if(!filtered.length){
-  body.innerHTML='<tr><td colspan="4" class="empty">Produk tidak ditemukan.</td></tr>';
+  body.innerHTML=`
+   <tr>
+    <td colspan="4" class="empty">
+     Produk tidak ditemukan. Coba kata pencarian lain.
+    </td>
+   </tr>`;
   return;
  }
 
@@ -581,24 +845,32 @@ function renderPrices(){
  let lastCategory="";
 
  for(const p of filtered){
-  if(p.category!==lastCategory){
-   html+=`<tr class="category-row"><td colspan="4">${safe(p.category)}</td></tr>`;
+
+  if(activeCategory==="Semua" && p.category!==lastCategory){
+   html+=`
+    <tr class="category-row">
+     <td colspan="4">${safe(p.category)}</td>
+    </tr>`;
    lastCategory=p.category;
   }
+
+  const isOpen=/open/i.test(p.status);
 
   html+=`
    <tr>
     <td>${safe(p.code)}</td>
     <td>${safe(p.name)}</td>
     <td>${safe(p.price)}</td>
-    <td class="${/open/i.test(p.status)?"status-open":"status-closed"}">${safe(p.status)}</td>
-   </tr>
-  `;
+    <td>
+     <span class="price-status ${isOpen?"open":"closed"}">
+      ${safe(p.status)}
+     </span>
+    </td>
+   </tr>`;
  }
 
  body.innerHTML=html;
 }
-
 function parseWebreport(html){
  const doc=new DOMParser().parseFromString(html,"text/html");
  const tables=[...doc.querySelectorAll("table.tabel, table")];
