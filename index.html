@@ -924,6 +924,161 @@ header .nav{
   animation:none;
  }
 }
+
+/* ANIMASI IKON LAYANAN DIGITAL */
+.hero .service-mini{
+ animation:serviceFloat 3s ease-in-out infinite;
+}
+
+.hero .service-mini:nth-child(2){
+ animation-delay:.3s;
+}
+
+.hero .service-mini:nth-child(3){
+ animation-delay:.6s;
+}
+
+.hero .service-mini:nth-child(4){
+ animation-delay:.9s;
+}
+
+@keyframes serviceFloat{
+ 0%,100%{
+  transform:translateY(0);
+ }
+ 50%{
+  transform:translateY(-5px);
+ }
+}
+
+/* EFEK HOVER */
+.hero .service-mini:hover{
+ transform:translateY(-8px) scale(1.03);
+ box-shadow:0 12px 24px #65000c30;
+}
+
+ /* EFEK INTERAKTIF IKON LAYANAN */
+.hero .service-mini{
+ cursor:pointer;
+ transition:transform .3s ease, box-shadow .3s ease;
+}
+
+.hero .service-mini:hover{
+ transform:translateY(-8px) scale(1.04);
+ box-shadow:0 12px 25px #65000c35;
+}
+
+.hero .service-mini:first-child:hover{
+ border-color:#ed101d;
+}
+
+.hero .service-mini:nth-child(2):hover{
+ border-color:#168bce;
+}
+
+.hero .service-mini:nth-child(3):hover{
+ border-color:#e8b844;
+}
+
+.hero .service-mini:nth-child(4):hover{
+ border-color:#16834a;
+}
+
+@media(prefers-reduced-motion:reduce){
+ .hero .service-mini{
+  animation:none;
+  transition:none;
+ }
+}
+
+/* EFEK CAHAYA BERJALAN PADA KARTU */
+.hero-art{
+ position:relative;
+ isolation:isolate;
+}
+
+.hero-art::before{
+ content:"";
+ position:absolute;
+ inset:-3px;
+ border-radius:26px;
+ padding:2px;
+ background:linear-gradient(
+  120deg,
+  transparent,
+  #ffe1a0,
+  #ffffff,
+  #ed101d,
+  transparent
+ );
+ background-size:300% 300%;
+ animation:kenzieGlow 5s linear infinite;
+ z-index:-1;
+}
+
+@keyframes kenzieGlow{
+ 0%{background-position:0% 50%;}
+ 100%{background-position:300% 50%;}
+}
+
+@media(prefers-reduced-motion:reduce){
+ .hero-art::before{
+  animation:none;
+ }
+}
+
+ /* DESAIN PREMIUM LAYANAN KENZIE */
+#layanan{
+ background:linear-gradient(180deg,#fffafa,#fff3f3);
+}
+
+#layanan .section-head h2{
+ color:#b90016;
+ font-size:clamp(26px,3vw,36px);
+ font-weight:900;
+}
+
+#layanan .section-head p{
+ color:#666;
+ font-size:15px;
+ line-height:1.7;
+}
+
+#layanan .product-grid{
+ gap:20px;
+}
+
+#layanan .product-card{
+ border:1px solid #f3d5d5;
+ border-radius:18px;
+ background:#ffffff;
+ box-shadow:0 8px 24px rgba(150,0,15,.07);
+ transition:transform .3s ease,box-shadow .3s ease;
+}
+
+#layanan .product-card:hover{
+ transform:translateY(-7px);
+ box-shadow:0 15px 30px rgba(150,0,15,.14);
+}
+
+ /* AKSEN INTERAKTIF KARTU LAYANAN */
+#layanan .product-card:hover{
+ border-color:#ed2633;
+}
+
+#layanan .product-card:active{
+ transform:scale(.98);
+}
+
+@media(max-width:600px){
+ #layanan .product-grid{
+  gap:12px;
+ }
+
+ #layanan .product-card{
+  border-radius:14px;
+ }
+}
       
 </style>
 </head>
