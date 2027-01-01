@@ -306,15 +306,6 @@ footer{padding:24px 0;background:#171b24;color:#aeb4c0;font-size:12px}
  .price-panel{padding:15px}
  .form-grid{grid-template-columns:1fr}
 }
-
- .live-price-table tbody tr:not(.category-row){
-  cursor:pointer;
-  transition:background .2s ease;
-}
-
-.live-price-table tbody tr:not(.category-row):hover{
-  background:#fff0f0;
-}
  
 </style>
 </head>
@@ -867,7 +858,7 @@ function renderPrices(){
   const isOpen=/open/i.test(p.status);
 
  html+=`
-   <tr onclick="window.open('https://kenziekomunika.webreport.info/formagen.php?id=49cca9574bb9c07cf47be38848e48559a89422cd8c9ff79e582e3a6042e68a68adfd66af0efee9de2c274d6225175e948e4d-25','_blank','noopener,noreferrer')">
+   <tr>
     <td>${safe(p.code)}</td>
     <td>${safe(p.name)}</td>
     <td>${safe(p.price)}</td>
