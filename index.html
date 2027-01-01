@@ -386,6 +386,21 @@ footer p {
     </p>
   </div>
 </section>
+  
+  <section id="daftar-harga">
+  <h2>Daftar Harga Kenzie Komunika</h2>
+  <p>Harga produk diperbarui otomatis dari Webreport.</p>
+
+  <input
+    type="search"
+    id="cariProduk"
+    placeholder="Cari kode atau nama produk..."
+  >
+
+  <div id="hargaOtomatis">
+    Memuat daftar harga...
+  </div>
+</section>
 
 <style>
 .harga-header {
@@ -442,6 +457,49 @@ footer p {
     height:650px;
   }
 }
+
+<style>
+#daftar-harga {
+  padding: 20px;
+  max-width: 1100px;
+  margin: auto;
+}
+
+#cariProduk {
+  width: 100%;
+  padding: 13px;
+  margin: 12px 0 20px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+}
+
+.tabel-harga {
+  overflow-x: auto;
+  margin-bottom: 25px;
+}
+
+.tabel-harga table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 550px;
+}
+
+.tabel-harga th {
+  background: #e31e24;
+  color: white;
+}
+
+.tabel-harga th,
+.tabel-harga td {
+  padding: 10px;
+  border: 1px solid #ddd;
+  text-align: left;
+}
+
+.tabel-harga tr:nth-child(even) {
+  background: #f7f7f7;
+}
+
 </style>
 
 <script>
@@ -455,6 +513,105 @@ function cariProduk() {
   // jika sumber harga berbeda domain.
   alert("Pencarian langsung memerlukan dukungan dari sumber data harga.");
 }
+</script>
+<script>
+const URL_HARGA =
+"https://kenzie-harga.indexrprojeck.workers.dev/";
+
+async function tampilkanHarga() {
+  const tempat = document.getElementById("hargaOtomatis");
+
+  try {
+    const response = await fetch(URL_HARGA);
+
+    if (!response.ok) {
+      throw new Error("Gagal mengambil data harga");
+    }
+
+    const html = await response.text();
+    const parser = new DOMParser();
+    const dokumen = parser.parseFromString(html, "text/html");
+
+    const tabel = dokumen.querySelectorAll("table.tabel");
+
+    let hasil = "";
+
+    tabel.forEach((table, index) => {
+      const baris = table.querySelectorAll("tr");
+      if (baris.length < 2) return;
+
+      const kategori = baris[0].querySelector("td")?.textContent.trim()
+        || "Produk";
+
+      hasil += `
+        <h3>${kategori}</h3>
+        <div class="tabel-harga">
+          <table>
+            <thead>
+              <tr>
+                <th>Kode</th>
+                <th>Keterangan</th>
+                <th>Harga</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+      `;
+
+      baris.forEach((row, i) => {
+        if (i < 2) return;
+
+        const kolom = row.querySelectorAll("td");
+        if (kolom.length < 4) return;
+
+        const kode = kolom[0].textContent.trim();
+        const nama = kolom[1].textContent.trim();
+        const harga = kolom[2].textContent.trim();
+        const status = kolom[3].textContent.trim();
+
+        hasil += `
+          <tr>
+            <td>${kode}</td>
+            <td>${nama}</td>
+            <td>Rp ${harga}</td>
+            <td>${status}</td>
+          </tr>
+        `;
+      });
+
+      hasil += `</tbody></table></div>`;
+    });
+
+    tempat.innerHTML = hasil || "Data harga belum tersedia.";
+
+  } catch (error) {
+    tempat.textContent = "Gagal memuat harga: " + error.message;
+  }
+}
+
+document.getElementById("cariProduk").addEventListener("input", function() {
+  const kata = this.value.toLowerCase();
+
+  document.querySelectorAll("#hargaOtomatis tr").forEach(row => {
+    row.style.display = row.textContent.toLowerCase().includes(kata)
+      ? ""
+      : "none";
+  });
+
+  document.querySelectorAll("#hargaOtomatis h3").forEach(heading => {
+    const tabel = heading.nextElementSibling;
+    if (tabel) {
+      const barisTerlihat = tabel.querySelectorAll(
+        "tbody tr:not([style*='display: none'])"
+      );
+      heading.style.display = barisTerlihat.length ? "" : "none";
+      tabel.style.display = barisTerlihat.length ? "" : "none";
+    }
+  });
+});
+
+tampilkanHarga();
+setInterval(tampilkanHarga, 300000);
 </script>
 
 </body>
