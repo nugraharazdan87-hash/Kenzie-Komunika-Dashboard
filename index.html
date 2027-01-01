@@ -358,126 +358,103 @@ footer p {
 </section>
 
 <section class="container" id="harga">
-  <h2 class="section-title">Daftar Harga Produk</h2>
+  <h2 class="section-title">Daftar Harga Kenzie Komunika</h2>
+  <p class="subjudul">Informasi harga produk dan status transaksi.</p>
 
   <div class="panel">
-
-    <div class="filter" id="filter">
-      <button class="active" onclick="tampilHarga('Semua',this)">Semua</button>
-      <button onclick="tampilHarga('Telkomsel',this)">Telkomsel</button>
-      <button onclick="tampilHarga('Indosat',this)">Indosat</button>
-      <button onclick="tampilHarga('XL',this)">XL</button>
-      <button onclick="tampilHarga('AXIS',this)">AXIS</button>
-      <button onclick="tampilHarga('Tri',this)">Tri</button>
-      <button onclick="tampilHarga('PLN',this)">PLN</button>
+    <div class="harga-header">
+      <input
+        type="text"
+        id="cariHarga"
+        placeholder="Cari nama atau kode produk..."
+        oninput="cariProduk()"
+      />
+      <button onclick="muatHarga()">↻ Refresh Harga</button>
     </div>
 
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>Nama Produk</th>
-            <th>Harga</th>
-            <th>Status</th>
-          </tr>
-        </thead>
-        <tbody id="daftarHarga"></tbody>
-      </table>
+    <div class="iframe-harga">
+      <iframe
+        id="frameHarga"
+        src="https://kenziekomunika.webreport.info/harga.js.php?id=ee7e8996ed41010e69f0cf71cb5c8ab8fb03bc82715c23b8a607f859a18a5e3d5d21ea9e64439f81c725ccf915abf02ac6ae-7"
+        loading="lazy"
+        title="Daftar Harga Kenzie Komunika"
+      ></iframe>
     </div>
 
-  </div>
-</section>
-
-<section class="container" id="daftar">
-  <div class="daftar">
-    <h2>Gabung Menjadi Agen Kenzie Komunika</h2>
-    <p>
-      Mulai usaha pulsa dan PPOB bersama Kenzie Komunika.
-      Transaksi praktis dan peluang usaha terbuka.
+    <p class="catatan-harga">
+      Harga dan ketersediaan produk mengikuti sumber data Kenzie Komunika.
     </p>
-
-    <div class="referral">REGMK</div>
-
-    <br>
-
-    <a class="btn btn-merah"
-       href="https://play.google.com/store/search?q=kenzie%20komunika%20pulsa&c=apps"
-       target="_blank">
-       Daftar Sekarang
-    </a>
   </div>
 </section>
 
-<section class="container" id="kontak">
-  <div class="panel">
-    <h2 class="section-title">Hubungi Kami</h2>
-    <p>KENZIE KOMUNIKA</p>
-    <p>Informasi pendaftaran agen dan layanan transaksi.</p>
-    <br>
-    <a class="btn btn-merah"
-       href="https://wa.me/628977089749"
-       target="_blank">
-       Hubungi Marketing
-    </a>
-  </div>
-</section>
+<style>
+.harga-header {
+  display:flex;
+  gap:10px;
+  margin-bottom:15px;
+}
 
-<footer>
-  <h3>KENZIE KOMUNIKA</h3>
-  <p>Agen Pulsa, Paket Data, Voucher dan PPOB.</p>
-  <p>© 2027 Kenzie Komunika. All Rights Reserved.</p>
-</footer>
+.harga-header input {
+  flex:1;
+  min-width:0;
+  padding:12px;
+  border:1px solid #ddd;
+  border-radius:8px;
+}
 
-<a class="wa"
-   href="https://wa.me/628977089749"
-   target="_blank">
-   ☎ WhatsApp
-</a>
+.harga-header button {
+  border:0;
+  background:#d71920;
+  color:white;
+  padding:10px 15px;
+  border-radius:8px;
+  cursor:pointer;
+  font-weight:bold;
+}
+
+.iframe-harga {
+  width:100%;
+  height:750px;
+  overflow:auto;
+  border:1px solid #eee;
+  border-radius:9px;
+  background:white;
+}
+
+.iframe-harga iframe {
+  width:100%;
+  height:100%;
+  border:0;
+}
+
+.catatan-harga {
+  font-size:12px;
+  color:#777;
+  margin-top:12px;
+}
+
+@media(max-width:600px) {
+  .harga-header {
+    flex-direction:column;
+  }
+
+  .iframe-harga {
+    height:650px;
+  }
+}
+</style>
 
 <script>
-
-// =====================================
-// EDIT HARGA PRODUK DI BAGIAN INI
-// =====================================
-
-const produk = [
-  {nama:"Telkomsel 5.000",kategori:"Telkomsel",harga:6500,status:"Open"},
-  {nama:"Telkomsel 10.000",kategori:"Telkomsel",harga:11500,status:"Open"},
-  {nama:"Telkomsel 20.000",kategori:"Telkomsel",harga:21500,status:"Open"},
-  {nama:"Indosat 5.000",kategori:"Indosat",harga:6500,status:"Open"},
-  {nama:"Indosat 10.000",kategori:"Indosat",harga:11500,status:"Open"},
-  {nama:"XL 5.000",kategori:"XL",harga:6500,status:"Open"},
-  {nama:"AXIS 5.000",kategori:"AXIS",harga:6500,status:"Open"},
-  {nama:"Tri 5.000",kategori:"Tri",harga:6500,status:"Open"},
-  {nama:"Token PLN 20.000",kategori:"PLN",harga:22000,status:"Open"}
-];
-
-function rupiah(angka) {
-  return "Rp" + angka.toLocaleString("id-ID");
+function muatHarga() {
+  const frame = document.getElementById("frameHarga");
+  frame.src = frame.src;
 }
 
-function tampilHarga(kategori,tombol) {
-  document.querySelectorAll(".filter button")
-    .forEach(b=>b.classList.remove("active"));
-
-  tombol.classList.add("active");
-
-  const hasil = produk.filter(p =>
-    kategori === "Semua" || p.kategori === kategori
-  );
-
-  document.getElementById("daftarHarga").innerHTML =
-    hasil.map(p=>`
-      <tr>
-        <td>${p.nama}</td>
-        <td><b>${rupiah(p.harga)}</b></td>
-        <td class="status">${p.status}</td>
-      </tr>
-    `).join("");
+function cariProduk() {
+  // Pencarian lintas iframe tidak dapat dilakukan
+  // jika sumber harga berbeda domain.
+  alert("Pencarian langsung memerlukan dukungan dari sumber data harga.");
 }
-
-tampilHarga("Semua",document.querySelector(".filter button"));
-
 </script>
 
 </body>
