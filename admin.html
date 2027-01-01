@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#c91620">
+<title>Admin - Kenzie Komunika</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:20px;background:#f4f6fa;font-family:Arial,sans-serif;color:#252525}
+.container{max-width:650px;margin:30px auto;background:white;padding:25px;border-radius:16px;box-shadow:0 5px 25px #0001}
+h2{color:#c91620;margin-top:0}
+p{color:#666;font-size:14px}
+label{display:block;font-weight:bold;margin:16px 0 7px}
+input,textarea{width:100%;padding:13px;border:1px solid #ddd;border-radius:9px;font-size:15px}
+textarea{min-height:85px;resize:vertical}
+button{border:0;border-radius:9px;padding:13px 18px;background:#c91620;color:white;font-weight:bold;font-size:15px;cursor:pointer;margin-top:18px}
+button.secondary{background:#555;margin-left:7px}
+#panel{display:none}
+#status{margin-top:15px;font-size:14px;overflow-wrap:anywhere}
+.small{font-size:12px;color:#888}
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h2>KENZIE KOMUNIKA</h2>
+  <p>Panel Admin Website</p>
+
+  <div id="login">
+    <h3>Login Admin</h3>
+    <label>PIN Admin 6 Digit</label>
+    <input id="pin" type="password" inputmode="numeric"
+      maxlength="6" placeholder="Masukkan PIN Admin">
+    <button id="loginBtn">LOGIN ADMIN</button>
+  </div>
+
+  <div id="panel">
+    <h3>Pengaturan Website</h3>
+
+    <label>Judul Banner Promosi</label>
+    <input id="promoTitle" placeholder="Judul promosi">
+
+    <label>Keterangan Promosi</label>
+    <textarea id="promoText" placeholder="Tulis keterangan promosi"></textarea>
+
+    <label>Link Gambar Banner</label>
+    <input id="promoImage" type="url" placeholder="https://...">
+
+    <label>Link Tombol Promosi</label>
+    <input id="promoUrl" type="url" placeholder="https://...">
+
+    <label>Link Video Tutorial</label>
+    <input id="tutorialUrl" type="url"
+      placeholder="Link YouTube, Shorts, TikTok, atau Facebook">
+
+    <label>Nomor WhatsApp</label>
+    <input id="whatsapp" placeholder="628xxxxxxxxxx">
+
+    <label>Informasi Website</label>
+    <textarea id="siteDescription"></textarea>
+
+    <label>Link Pendaftaran Agen</label>
+    <input id="registrationUrl" type="url" placeholder="https://...">
+
+    <button id="saveBtn">SIMPAN PERUBAHAN</button>
+    <button id="logoutBtn" class="secondary">KELUAR</button>
+  </div>
+
+  <div id="status"></div>
+  <p class="small">Perubahan disimpan ke Firebase. Jangan bagikan PIN Admin.</p>
+</div>
+
+<script type="module">
+import { initializeApp } from
+"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+
+import {
+  getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+import {
+  getFirestore, doc, getDoc, setDoc
+} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBca1HNUzL-aCREtM5qQKsep3Ln70A5KjA",
+  authDomain: "kenzie-komunika-3e964.firebaseapp.com",
+  projectId: "kenzie-komunika-3e964",
+  storageBucket: "kenzie-komunika-3e964.firebasestorage.app",
+  messagingSenderId: "269717926711",
+  appId: "1:269717926711:web:63cd7125d67c43d4f9e0b2"
+};
+
+const ADMIN_EMAIL = "admin@kenziekomunika.com";
+const ADMIN_UID = "AxN5fGGwKhgTQ9B98sAqddQ8VOH2";
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+const el = id => document.getElementById(id);
+const status = message => el("status").textContent = message;
+
+const fields = [
+  "promoTitle",
+  "promoText",
+  "promoImage",
+  "promoUrl",
+  "tutorialUrl",
+  "whatsapp",
+  "siteDescription",
+  "registrationUrl"
+];
+
+function showPanel(user) {
+  const isAdmin = user && user.uid === ADMIN_UID;
+  el("login").style.display = isAdmin ? "none" : "block";
+  el("panel").style.display = isAdmin ? "block" : "none";
+
+  if (isAdmin) loadSettings();
+}
+
+async function loadSettings() {
+  try {
+    const snapshot = await getDoc(doc(db, "siteConfig", "main"));
+
+    if (snapshot.exists()) {
+      const data = snapshot.data();
+
+      fields.forEach(key => {
+        el(key).value = data[key] || "";
+      });
+    }
+
+    status("Pengaturan berhasil dimuat.");
+  } catch (error) {
+    status("Gagal memuat: " + error.message);
+  }
+}
+
+el("loginBtn").addEventListener("click", async () => {
+  const pin = el("pin").value.trim();
+
+  if (!/^\d{6}$/.test(pin)) {
+    status("Masukkan PIN tepat 6 angka.");
+    return;
+  }
+
+  try {
+    status("Memeriksa PIN...");
+    const result = await signInWithEmailAndPassword(
+      auth, ADMIN_EMAIL, pin
+    );
+
+    if (result.user.uid !== ADMIN_UID) {
+      await signOut(auth);
+      status("Akun ini bukan Admin Kenzie Komunika.");
+      return;
+    }
+
+    el("pin").value = "";
+    status("Login berhasil.");
+  } catch (error) {
+    status("Login gagal. Periksa PIN dan koneksi internet.");
+  }
+});
+
+el("saveBtn").addEventListener("click", async () => {
+  const user = auth.currentUser;
+
+  if (!user || user.uid !== ADMIN_UID) {
+    status("Akses ditolak. Silakan login kembali.");
+    return;
+  }
+
+  const data = {};
+
+  fields.forEach(key => {
+    data[key] = el(key).value.trim();
+  });
+
+  try {
+    el("saveBtn").disabled = true;
+    status("Menyimpan perubahan...");
+
+    await setDoc(doc(db, "siteConfig", "main"), data, { merge: true });
+
+    status("Berhasil! Perubahan sudah tersimpan di Firebase.");
+  } catch (error) {
+    status("Gagal menyimpan: " + error.message);
+  } finally {
+    el("saveBtn").disabled = false;
+  }
+});
+
+el("logoutBtn").addEventListener("click", async () => {
+  await signOut(auth);
+  status("Berhasil keluar dari Admin.");
+});
+
+onAuthStateChanged(auth, user => showPanel(user));
+</script>
+
+</body>
+</html>
