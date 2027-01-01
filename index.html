@@ -1018,6 +1018,9 @@ function loadConfig(){
  try{
   const saved=JSON.parse(localStorage.getItem("kk_config")||"{}");
   const merged={...DEFAULT,...saved};
+  
+merged.registerUrl=DEFAULT.registerUrl;
+  
   if(String(merged.priceUrl||"").includes("kenziekomunika.webreport.info/harga.js.php")){
    merged.priceUrl=DEFAULT.priceUrl;
    merged.interval=5;
