@@ -860,7 +860,7 @@ function renderPrices(){
   const isOpen=/open/i.test(p.status);
 
   html+=`
-   <tr onclick="window.open('https://kenziekomunika.webreport.info/formagen.php?id=49cca9574bb9c07cf47be38848e48559a89422cd8c9ff79e582e3a6042e68a68adfd66af0efee9de2c274d6225175e948e4d-25','_blank','noopener,noreferrer')">
+   <tr ${isOpen ? "onclick=\"window.open('https://kenziekomunika.webreport.info/formagen.php?id=49cca9574bb9c07cf47be38848e48559a89422cd8c9ff79e582e3a6042e68a68adfd66af0efee9de2c274d6225175e948e4d-25','_blank','noopener,noreferrer')\"" : ""}>
     <td>${safe(p.code)}</td>
     <td>${safe(p.name)}</td>
     <td>${safe(p.price)}</td>
