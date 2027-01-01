@@ -306,6 +306,51 @@ footer{padding:24px 0;background:#171b24;color:#aeb4c0;font-size:12px}
  .price-panel{padding:15px}
  .form-grid{grid-template-columns:1fr}
 }
+
+ .price-toolbar{
+ display:flex;
+ align-items:center;
+ gap:10px;
+ flex-wrap:wrap;
+}
+
+.price-toolbar #priceSearch{
+ flex:1;
+ min-width:180px;
+}
+
+.price-toolbar #priceCategories{
+ min-width:150px;
+}
+
+.price-toolbar .category-select{
+ width:100%;
+ min-width:150px;
+}
+
+@media(max-width:600px){
+ .price-toolbar{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+ }
+
+ .price-toolbar #priceSearch{
+  grid-column:1 / -1;
+  width:100%;
+ }
+
+ .price-toolbar #priceCategories{
+  min-width:0;
+ }
+
+ .price-toolbar #priceCategories select{
+  min-width:0;
+ }
+
+ .price-toolbar button{
+  width:100%;
+ }
+}
  
 </style>
 </head>
@@ -406,20 +451,21 @@ footer{padding:24px 0;background:#171b24;color:#aeb4c0;font-size:12px}
    </div>
 
    <div class="price-toolbar">
-    <input
-     class="field"
-     type="search"
-     id="priceSearch"
-     placeholder="Cari kode atau nama produk..."
-    >
+ <input
+  class="field"
+  type="search"
+  id="priceSearch"
+  placeholder="Cari kode atau nama produk..."
+  oninput="renderPrices()"
+ >
 
-    <button
-     class="btn btn-small"
-     type="button"
-     onclick="fetchPrices(true)">
-     ↻ Refresh Harga
-    </button>
-   </div>
+ <div id="priceCategories"></div>
+
+ <button class="btn btn-small" type="button"
+  onclick="fetchPrices(true)">
+  ↻ Refresh Harga
+ </button>
+</div>
 
    <div class="price-table-scroll">
     <table class="live-price-table">
@@ -788,6 +834,8 @@ let activeCategory="Semua";
 function renderCategoryFilters(){
  const container=document.getElementById("priceCategories");
 
+ if(!container) return;
+
  const categories=[
   "Semua",
   ...new Set(
@@ -801,19 +849,22 @@ function renderCategoryFilters(){
   activeCategory="Semua";
  }
 
- container.innerHTML=categories.map(category=>`
-  <button
-   type="button"
-   class="category-btn ${category===activeCategory?"active":""}"
-   data-category="${safe(category)}"
-  >${safe(category)}</button>
- `).join("");
+ container.innerHTML=`
+  <select id="priceCategorySelect" class="field category-select">
+   ${categories.map(category=>`
+    <option value="${safe(category)}"
+     ${category===activeCategory?"selected":""}>
+     ${category}
+    </option>
+   `).join("")}
+  </select>
+ `;
 
- container.querySelectorAll(".category-btn").forEach(button=>{
-  button.addEventListener("click",()=>{
-   activeCategory=button.dataset.category;
-   renderPrices();
-  });
+ const select=document.getElementById("priceCategorySelect");
+
+ select.addEventListener("change",()=>{
+  activeCategory=select.value;
+  renderPrices();
  });
 }
 
