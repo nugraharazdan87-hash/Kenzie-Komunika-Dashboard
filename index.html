@@ -874,6 +874,56 @@ header .nav{
  font-weight:900;
  letter-spacing:2px;
 }
+
+/* ANIMASI KARTU KENZIE KOMUNIKA */
+.hero-art{
+ animation:kenzieFloat 4s ease-in-out infinite;
+ will-change:transform;
+}
+
+@keyframes kenzieFloat{
+ 0%,100%{
+  transform:translateY(-3px);
+ }
+ 50%{
+  transform:translateY(-13px);
+ }
+}
+
+/* EFEK CAHAYA KARTU */
+.hero-art{
+ box-shadow:
+  0 18px 40px #85000e30,
+  0 0 18px #ffe1a055;
+}
+
+/* ANIMASI KOTAK LAYANAN */
+.hero .service-mini{
+ transition:transform .3s ease,box-shadow .3s ease;
+}
+
+.hero .service-mini:hover{
+ transform:translateY(-6px);
+ box-shadow:0 10px 22px #65000c25;
+}
+
+/* ANIMASI TITIK HEADER KARTU */
+.hero-art-top .dots{
+ animation:kenzieDots 2s ease-in-out infinite;
+}
+
+@keyframes kenzieDots{
+ 0%,100%{opacity:.65;}
+ 50%{opacity:1;}
+}
+
+/* PENGATURAN UNTUK PENGGUNA YANG MEMATIKAN ANIMASI */
+@media(prefers-reduced-motion:reduce){
+ .hero-art,
+ .hero-art-top .dots{
+  animation:none;
+ }
+}
       
 </style>
 </head>
