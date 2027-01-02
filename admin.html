@@ -165,10 +165,11 @@ el("loginBtn").addEventListener("click", async () => {
     }
     el("pin").value = "";
     status("Login berhasil.");
-  catch (error) {
-  console.error("LOGIN FIREBASE:", error);
-  status("Login gagal: " + error.code + " - " + error.message);
-}
+    
+  } catch (error) {
+    console.error("LOGIN FIREBASE:", error);
+    status("Login gagal: " + error.code + " — " + error.message);
+  }
 });
 
 el("saveBtn").addEventListener("click", async () => {
