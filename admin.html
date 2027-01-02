@@ -21,7 +21,14 @@
 import{initializeApp}from'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import{getAuth,signInWithEmailAndPassword,onAuthStateChanged,signOut}from'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import{getFirestore,doc,getDoc,setDoc}from'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
-const firebaseConfig={apiKey:'AIzaSyBca1HNUzL-aCREtM5qQKsep3Ln70A5Kj',authDomain:'kenzie-komunika-3e964.firebaseapp.com',projectId:'kenzie-komunika-3e964',storageBucket:'kenzie-komunika-3e964.firebasestorage.app',messagingSenderId:'269717926711',appId:'1:269717926711:web:63cd7125d67c43d4f9e0b2'};
+const firebaseConfig = {
+  apiKey: "AIzaSyBca1HNUzL-aCREtM5qQKsep3Ln70A5KjA",
+  authDomain: "kenzie-komunika-3e964.firebaseapp.com",
+  projectId: "kenzie-komunika-3e964",
+  storageBucket: "kenzie-komunika-3e964.firebasestorage.app",
+  messagingSenderId: "269717926711",
+  appId: "1:269717926711:web:63cd7125d67c43d4f9e0b2"
+};
 const ADMIN_EMAIL='admin@kenziekomunika.com',ADMIN_UID='AxN5fGGwKhgTQ9B98sAqddQ8VOH2';
 const appFirebase=initializeApp(firebaseConfig),auth=getAuth(appFirebase),db=getFirestore(appFirebase),$=id=>document.getElementById(id),docRef=doc(db,'siteConfig','main');
 const allFields=['promoTitle','promoText','promoImage','promoUrl','tutorialUrl','whatsapp','siteDescription','registrationUrl'];
