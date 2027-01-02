@@ -1095,7 +1095,8 @@ header .nav{
    <a href="#layanan">Layanan</a>
    <a href="#harga">Harga</a>
    <a href="#promo">Promo</a>
-   <a href="#daftar">Cara Daftar</a>
+   <a href="#tutorial">Tutorial</a>
+   <a href="#daftar">Cara Daftar</a>>
    <a href="#kontak">Kontak</a>
   </nav>
   <div class="nav-actions">
@@ -1166,12 +1167,16 @@ header .nav{
    <div>
     <h2 id="promoTitle">Saatnya mulai usaha digital Anda!</h2>
     <p id="promoDesc">Daftar sebagai mitra Kenzie Komunika dan gunakan kode referral REGMK.</p>
+    <a class="btn" id="promoButton" href="#daftar">Gabung Sekarang →</a>
    </div>
-   <a class="btn" id="promoButton" href="#daftar">Gabung Sekarang →</a>
+
+   <img id="promoImage"
+        src=""
+        alt="Promo Kenzie Komunika"
+        style="display:none;max-width:100%;width:320px;height:auto;object-fit:contain;border-radius:12px;">
   </div>
  </div>
 </section>
-
 <section class="section section-white" id="harga">
  <div class="container">
 
@@ -1262,7 +1267,18 @@ header .nav{
   <p class="note" style="text-align:center">Bagian ini berisi keunggulan layanan, bukan testimoni pelanggan terverifikasi.</p>
  </div>
 </section>
+<section class="section" id="tutorial">
+ <div class="container">
+  <div class="section-head">
+   <h2>🎬 Video Tutorial Kenzie Komunika</h2>
+   <p>Pelajari cara menggunakan layanan Kenzie Komunika melalui video tutorial.</p>
+  </div>
 
+  <div id="tutorialVideo" style="width:100%;max-width:850px;margin:auto;text-align:center;">
+   <p>Video tutorial akan segera tersedia.</p>
+  </div>
+ </div>
+</section>
 <section class="section contact-section" id="kontak">
  <div class="container">
   <div class="section-head">
@@ -1397,8 +1413,10 @@ header .nav{
  </div>
 </div>
 
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
-    <script>
+<script>
 const DEFAULT={
  brand:"Kenzie Komunika",
  referral:"REGMK",
@@ -1423,6 +1441,51 @@ const DEFAULT={
 };
 
 let cfg=loadConfig();
+// KONEKSI FIREBASE KENZIE KOMUNIKA
+const firebaseConfig = {
+  apiKey: "AIzaSyBca1HNUzL-aCREtM5qQKsep3Ln70A5Kj",
+  authDomain: "kenzie-komunika-3e964.firebaseapp.com",
+  projectId: "kenzie-komunika-3e964",
+  storageBucket: "kenzie-komunika-3e964.firebasestorage.app",
+  messagingSenderId: "269717926711",
+  appId: "1:269717926711:web:63cd7125d67c43d4f9e0b2"
+};
+
+if (!firebase.apps.length) {
+  firebase.initializeApp(firebaseConfig);
+}
+
+const db = firebase.firestore();
+
+// Ambil pengaturan terbaru dari Firebase
+async function loadFirebaseConfig() {
+  try {
+    const doc = await db.collection("siteConfig").doc("main").get();
+
+    if (doc.exists) {
+      const data = doc.data();
+
+      cfg = {
+        ...cfg,
+        promoTitle: data.promoTitle ?? cfg.promoTitle,
+        promoDesc: data.promoText ?? cfg.promoDesc,
+        promoImage: data.promoImage ?? cfg.promoImage,
+        promoLink: data.promoUrl ?? cfg.promoLink,
+        videoUrl: data.tutorialUrl ?? cfg.videoUrl,
+        whatsapp: data.whatsapp ?? cfg.whatsapp,
+        hero: data.siteDescription ?? cfg.hero,
+        registerUrl: data.registrationUrl ?? cfg.registerUrl
+      };
+
+      applyConfig();
+    }
+  } catch (error) {
+    console.error("Gagal mengambil pengaturan Firebase:", error);
+  }
+}
+
+loadFirebaseConfig();
+
 let priceRowsData=[];
 let refreshTimer=null;
 
@@ -1469,6 +1532,17 @@ function applyConfig(){
 
  document.getElementById("promoTitle").textContent=cfg.promoTitle;
  document.getElementById("promoDesc").textContent=cfg.promoDesc;
+ const promoImg=document.getElementById("promoImage");
+
+if(promoImg){
+ if(cfg.promoImage){
+  promoImg.src=validHref(cfg.promoImage,"");
+  promoImg.style.display=promoImg.src?"block":"none";
+ }else{
+  promoImg.style.display="none";
+  promoImg.removeAttribute("src");
+ }
+}
  document.getElementById("promoButton").textContent=cfg.promoButton;
  document.getElementById("promoButton").href=validHref(cfg.promoLink,"#daftar");
 
@@ -1490,8 +1564,42 @@ function applyConfig(){
   </article>
  `).join("");
 
+ renderTutorial();
  renderAdminProducts();
  setupRefresh();
+}
+ function renderTutorial(){
+ const container=document.getElementById("tutorialVideo");
+ if(!container) return;
+
+ const url=(cfg.videoUrl||"").trim();
+
+ if(!url){
+  container.innerHTML="<p>Video tutorial akan segera tersedia.</p>";
+  return;
+ }
+
+ let embed="";
+
+ // YouTube biasa dan Shorts
+ const yt=url.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+
+ if(yt){
+  embed="https://www.youtube.com/embed/"+yt[1];
+ }
+
+ if(embed){
+  container.innerHTML=`
+   <div style="position:relative;width:100%;padding-top:56.25%;border-radius:14px;overflow:hidden;">
+    <iframe src="${embed}" title="Video Tutorial Kenzie Komunika"
+     style="position:absolute;inset:0;width:100%;height:100%;border:0;"
+     allowfullscreen loading="lazy"></iframe>
+   </div>`;
+ }else{
+  container.innerHTML=`
+   <a class="btn" href="${safe(validHref(url,"#tutorial"))}"
+    target="_blank" rel="noopener">▶ Tonton Video Tutorial</a>`;
+ }
 }
 
 function validHref(url,fallback){
