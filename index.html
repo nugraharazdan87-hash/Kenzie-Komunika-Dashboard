@@ -94,6 +94,42 @@ header{position:sticky;top:0;z-index:30;background:#ffffffed;backdrop-filter:blu
   align-items: center;
   gap: 10px;
 }
+/* UKURAN BANNER PROMOSI KENZIE KOMUNIKA */
+#promo .promo-strip {
+  display: grid !important;
+  grid-template-columns: 1fr !important;
+  gap: 18px;
+  padding: 22px;
+}
+
+#promo .promo-image-link {
+  display: block !important;
+  width: 100% !important;
+  max-width: 100% !important;
+}
+
+#promo .promo-image {
+  display: block !important;
+  width: 100% !important;
+  height: clamp(220px, 32vw, 420px) !important;
+  max-height: none !important;
+  object-fit: contain !important;
+  object-position: center;
+  background: #fff;
+  border-radius: 15px;
+  border: 2px solid #ffe1a0;
+}
+
+@media (max-width: 760px) {
+  #promo .promo-strip {
+    padding: 14px;
+    gap: 14px;
+  }
+
+  #promo .promo-image {
+    height: 220px !important;
+  }
+}
 </style>
 </head>
 <body>
