@@ -165,9 +165,10 @@ el("loginBtn").addEventListener("click", async () => {
     }
     el("pin").value = "";
     status("Login berhasil.");
-  } catch (error) {
-    status("Login gagal. Periksa PIN dan koneksi internet.");
-  }
+  catch (error) {
+  console.error("LOGIN FIREBASE:", error);
+  status("Login gagal: " + error.code + " - " + error.message);
+}
 });
 
 el("saveBtn").addEventListener("click", async () => {
