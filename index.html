@@ -146,7 +146,7 @@ header{position:sticky;top:0;z-index:30;background:#ffffffed;backdrop-filter:blu
 
 <div class="modal" id="adminModal" role="dialog" aria-modal="true" aria-label="Panel admin"><div class="admin-box">
  <div class="admin-head"><h2>⚙ Panel Pengaturan Website</h2><button class="close" onclick="closeAdmin()">Tutup ✕</button></div>
- <div class="admin-body"><div class="admin-warning"><b>Penting:</b> Panel ini menyimpan pengaturan lokal pada browser/perangkat ini. Website statis HTML tidak memiliki server/login, sehingga perubahan admin tidak otomatis tersimpan untuk seluruh pengunjung. PIN demo bukan sistem keamanan publik.</div>
+ <div class="admin-body"><div class="admin-warning"><b>Penting:</b> Pengaturan banner dan video utama dikelola melalui halaman Admin Firebase. Panel pengaturan lokal di bawah ini hanya untuk pratinjau pada browser ini.</div>
  <div id="adminLogin"><div class="form-group"><label>PIN demo panel admin</label><input class="field" type="password" id="adminPin" placeholder="PIN demo: 1234"></div><button class="btn" onclick="loginAdmin()">Masuk Panel</button><p class="note">PIN demo hanya untuk pratinjau.</p></div>
  <div id="adminContent" style="display:none"><div class="admin-tabs">
   <button class="tab active" data-tab="general" onclick="showTab('general',this)">Identitas & link</button><button class="tab" data-tab="price" onclick="showTab('price',this)">Sumber harga</button><button class="tab" data-tab="promo" onclick="showTab('promo',this)">Banner & promo</button><button class="tab" data-tab="video" onclick="showTab('video',this)">Tutorial video</button><button class="tab" data-tab="products" onclick="showTab('products',this)">Produk unggulan</button><button class="tab" data-tab="backup" onclick="showTab('backup',this)">Backup</button>
@@ -163,7 +163,42 @@ header{position:sticky;top:0;z-index:30;background:#ffffffed;backdrop-filter:blu
  <div class="admin-pane" id="pane-backup"><p class="muted" style="font-size:13px">Unduh pengaturan sebagai file JSON untuk disimpan. Impor kembali file tersebut jika diperlukan.</p><div class="admin-actions"><button class="btn" onclick="exportConfig()">Unduh backup JSON</button><label class="btn btn-outline" for="importConfig">Impor backup JSON</label><input id="importConfig" type="file" accept="application/json" style="display:none" onchange="importConfigFile(event)"><button class="btn danger" onclick="resetConfig()">Reset pengaturan</button></div></div>
  </div></div></div></div>
 
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script>
+const firebaseConfig={
+ apiKey:"AIzaSyBca1HNUzL-aCREtM5qQKsep3Ln70A5Kj",
+ authDomain:"kenzie-komunika-3e964.firebaseapp.com",
+ projectId:"kenzie-komunika-3e964",
+ storageBucket:"kenzie-komunika-3e964.firebasestorage.app",
+ messagingSenderId:"269717926711",
+ appId:"1:269717926711:web:63cd7125d67c43d4f9e0b2"
+};
+let remoteConfigUnsubscribe=null;
+function connectFirebaseConfig(){
+ try{
+  if(!window.firebase){console.warn("Firebase SDK belum termuat.");return;}
+  if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);
+  const db=firebase.firestore();
+  if(remoteConfigUnsubscribe)remoteConfigUnsubscribe();
+  remoteConfigUnsubscribe=db.collection("siteConfig").doc("main").onSnapshot(doc=>{
+   if(!doc.exists)return;
+   const d=doc.data()||{};
+   cfg={...cfg,
+    promoTitle:d.promoTitle??cfg.promoTitle,
+    promoDesc:d.promoText??cfg.promoDesc,
+    promoImage:d.promoImage??cfg.promoImage,
+    promoLink:d.promoUrl??cfg.promoLink,
+    videoUrl:d.tutorialUrl??cfg.videoUrl,
+    whatsapp:d.whatsapp??cfg.whatsapp,
+    hero:d.siteDescription??cfg.hero,
+    registerUrl:d.registrationUrl??cfg.registerUrl
+   };
+   applyConfig();
+   console.info("Pengaturan Kenzie Komunika berhasil dimuat dari Firebase.");
+  },err=>console.error("Gagal membaca pengaturan Firebase:",err));
+ }catch(err){console.error("Koneksi Firebase gagal:",err);}
+}
 const DEFAULT={
  brand:"Kenzie Komunika",referral:"REGMK",whatsapp:"628977089749",
  registerUrl:"https://kenziekomunika.webreport.info/formagen.php?id=49cca9574bb9c07cf47be38848e48559a89422cd8c9ff79e582e3a6042e68a68adfd66af0efee9de2c274d6225175e948e4d-25",
@@ -276,6 +311,7 @@ function importConfigFile(ev){const f=ev.target.files[0];if(!f)return;const read
 function resetConfig(){if(confirm("Kembalikan semua pengaturan ke bawaan?")){cfg={...DEFAULT,products:DEFAULT.products.map(x=>({...x}))};saveConfig();fillAdmin();alert("Pengaturan direset.");}}
 document.getElementById("year").textContent=new Date().getFullYear();
 applyConfig();
+connectFirebaseConfig();
 document.getElementById("adminModal").addEventListener("click",e=>{if(e.target.id==="adminModal")closeAdmin();});
 document.querySelectorAll("#navlinks a").forEach(a=>a.addEventListener("click",()=>document.getElementById("navlinks").classList.remove("open")));
 </script>
